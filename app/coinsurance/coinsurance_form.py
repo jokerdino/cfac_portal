@@ -4,6 +4,7 @@ from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed, FileField, FileRequired, MultipleFileField
 from wtforms import (
     BooleanField,
+    DataList,
     DateField,
     DecimalField,
     IntegerField,
@@ -63,6 +64,50 @@ status_list = [
     "No longer valid",
 ]
 
+ro_list = [
+    "010000",
+    "020000",
+    "030000",
+    "040000",
+    "050000",
+    "060000",
+    "070000",
+    "080000",
+    "090000",
+    "100000",
+    "110000",
+    "120000",
+    "130000",
+    "140000",
+    "150000",
+    "160000",
+    "170000",
+    "180000",
+    "190000",
+    "200000",
+    "210000",
+    "220000",
+    "230000",
+    "240000",
+    "250000",
+    "260000",
+    "270000",
+    "280000",
+    "290000",
+    "300000",
+    "500100",
+    "500200",
+    "500300",
+    "500400",
+    "500500",
+    "500700",
+    "020051",
+    "030051",
+    "040051",
+    "050051",
+    "000100",
+]
+
 
 class QueryForm(FlaskForm):
     coinsurer_name = SelectMultipleField(
@@ -74,7 +119,7 @@ class QueryForm(FlaskForm):
 
 
 class CoinsuranceForm(FlaskForm):
-    uiic_regional_code = StringField("Regional office code")
+    uiic_regional_code = StringField("Regional office code", datalist=DataList(ro_list))
     uiic_office_code = StringField("Operating office code")
     follower_company_name = SelectField("Name of coinsurer", choices=coinsurer_list)
     follower_office_code = StringField("Coinsurer office code")

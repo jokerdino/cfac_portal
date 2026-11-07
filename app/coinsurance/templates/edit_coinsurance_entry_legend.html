@@ -17,12 +17,9 @@
                         <th class="is-vcentered" width="25%"> {{ form.uiic_regional_code.label }} </th>
                         <td>
                             {% if current_user.user_type in ["admin","coinsurance_hub_user"] %}
-                            {{ form.uiic_regional_code(class='input', list="ro_list", witdh="25%") }}
-                            <datalist id="ro_list">
-                                {% for ro_code in ro_list %}
-                                <option value="{{ ro_code }}"></option>
-                                {% endfor %}
-                            </datalist>
+                            {{ form.uiic_regional_code(class='input') }}
+                            {{ form.uiic_regional_code.datalist() }}
+
                             {% else %}
                             {{ form.uiic_regional_code.data }}
                             {% endif %}

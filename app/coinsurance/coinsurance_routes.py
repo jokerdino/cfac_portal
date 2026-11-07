@@ -348,7 +348,7 @@ def add_coinsurance_entry():
         "edit_coinsurance_entry_legend.html",
         form=form,
         enable_save_button=True,
-        ro_list=ro_list,
+        # ro_list=ro_list,
     )
 
 
@@ -550,7 +550,7 @@ def edit_coinsurance_entry(coinsurance_id):
         change_status=change_status,
         enable_save_button=enable_save_button,
         update_settlement=update_settlement,
-        ro_list=ro_list,
+        #  ro_list=ro_list,
     )
 
 
