@@ -1,5 +1,12 @@
 from flask_wtf import FlaskForm
-from wtforms import SelectField, BooleanField, EmailField, StringField, TextAreaField
+from wtforms import (
+    BooleanField,
+    EmailField,
+    SelectChoice,
+    SelectField,
+    StringField,
+    TextAreaField,
+)
 from wtforms.validators import DataRequired
 
 
@@ -18,19 +25,19 @@ class TicketsForm(FlaskForm):
     department = SelectField(
         "Select department",
         choices=[
-            ("Coinsurance", "Coinsurance"),
-            ("GST", "GST"),
-            ("TDS", "TDS"),
-            ("Payment gateway", "Payment gateway"),
-            ("Centralised cheque", "Centralised cheque"),
-            ("Claims", "Claims"),
-            (
+            SelectChoice("Coinsurance", "Coinsurance"),
+            SelectChoice("GST", "GST"),
+            SelectChoice("TDS", "TDS"),
+            SelectChoice("Payment gateway", "Payment gateway"),
+            SelectChoice("Centralised cheque", "Centralised cheque"),
+            SelectChoice("Claims", "Claims"),
+            SelectChoice(
                 "Voucher cancellation",
                 "Voucher cancellation (other than centralised SWD)",
             ),
-            ("NEFT rejection", "NEFT rejection"),
-            ("JV for blocked GL codes", "JV for blocked GL codes"),
-            ("Others", "Others"),
+            SelectChoice("NEFT rejection", "NEFT rejection"),
+            SelectChoice("JV for blocked GL codes", "JV for blocked GL codes"),
+            SelectChoice("Others", "Others"),
         ],
     )
     status = SelectField(

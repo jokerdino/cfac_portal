@@ -20,6 +20,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import String
 from sqlalchemy_continuum import version_class
 from werkzeug.utils import secure_filename
+from wtforms import SelectChoice
 
 from app.funds.funds_model import FundBankStatement
 from extensions import db
@@ -459,7 +460,9 @@ def update_utr_choices(coinsurance, form):
         .order_by(Settlement.date_of_settlement.desc())
     ).all()
 
-    form.utr_number.choices = [(utr.utr_number, str(utr)) for utr in utr_list]
+    form.utr_number.choices = [
+        SelectChoice(utr.utr_number, str(utr)) for utr in utr_list
+    ]
 
 
 @coinsurance_bp.route("/edit/<int:coinsurance_id>/", methods=["POST", "GET"])
@@ -715,7 +718,7 @@ def list_coinsurance_entries_by_status(status):
         ).all()
 
         form.utr_number.choices = [
-            (utr.utr_number, str(utr))
+            SelectChoice(utr.utr_number, str(utr))
             for utr in utr_list
             if utr.name_of_company in coinsurer_choices
         ]
@@ -1303,7 +1306,7 @@ def to_be_settled_company_wise_details(company):
         )
     )
     settlement_form.utr_number.choices = [
-        (utr.utr_number, str(utr)) for utr in utr_list
+        SelectChoice(utr.utr_number, str(utr)) for utr in utr_list
     ]
 
     query = (

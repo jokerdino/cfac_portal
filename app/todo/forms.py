@@ -1,6 +1,7 @@
 from flask_wtf import FlaskForm
 from wtforms import (
     DateField,
+    SelectChoice,
     SelectField,
     SelectMultipleField,
     StringField,
@@ -15,7 +16,11 @@ class TaskForm(FlaskForm):
     title = StringField("Title", validators=[DataRequired()])
     description = TextAreaField(validators=[Optional()])
     priority = SelectField(
-        choices=[(1, "Low"), (2, "Medium"), (3, "High")],
+        choices=[
+            SelectChoice(1, "Low"),
+            SelectChoice(2, "Medium"),
+            SelectChoice(3, "High"),
+        ],
         default="1",
     )
 

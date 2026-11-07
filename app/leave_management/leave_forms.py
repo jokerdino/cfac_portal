@@ -34,7 +34,7 @@ calendar_year_choice_list: list[str] = get_calendar_choice_list()
 
 class UpdateLeaveTypeForm(FlaskForm):
     leave_type = SelectField(
-        choices=(
+        choices=[
             "Casual leave",
             "Casual leave-half day",
             "Restricted holiday",
@@ -48,7 +48,7 @@ class UpdateLeaveTypeForm(FlaskForm):
             "Maternity leave",
             "Special leave",
             # "Exam leave",
-        ),
+        ],
         validators=[DataRequired()],
     )
 
@@ -82,7 +82,7 @@ class LeaveAttendanceForm(Form):
     employee_number = StringField(render_kw={"readonly": True, "class": "input"})
     employee_designation = StringField(render_kw={"readonly": True, "class": "input"})
     status_of_attendance = SelectField(
-        choices=("Present", "On leave", "On leave-half day", "On duty", "On tour"),
+        choices=["Present", "On leave", "On leave-half day", "On duty", "On tour"],
     )
     id = HiddenField()
 

@@ -2,25 +2,24 @@ from datetime import datetime
 from io import BytesIO
 
 import pandas as pd
-from flask import flash, redirect, render_template, url_for, request, send_file
-from flask_login import login_required, current_user
-
+from flask import flash, redirect, render_template, request, send_file, url_for
+from flask_login import current_user, login_required
+from wtforms import SelectChoice
 
 from extensions import db
 from set_view_permissions import admin_required
 
 from . import direct_debits_bp
-from .model import DirectDebit, Status, RegionalManagerEmailAddress
-
 from .form import (
-    RegionalOfficeForm,
     BulkDirectDebitForm,
-    JournalVoucherUpdateForm,
-    JournalVoucherRemarksForm,
-    MonthFilterForm,
-    HeadOfficeForm,
     EmailUploadForm,
+    HeadOfficeForm,
+    JournalVoucherRemarksForm,
+    JournalVoucherUpdateForm,
+    MonthFilterForm,
+    RegionalOfficeForm,
 )
+from .model import DirectDebit, RegionalManagerEmailAddress, Status
 
 VIEW_ALL = "View all"
 
@@ -98,7 +97,7 @@ def direct_debit_edit(dd_id):
 
     if current_user.user_type == "admin":
         form = HeadOfficeForm(obj=dd)
-        form.status.choices = [(e, e.value) for e in Status]
+        form.status.choices = [SelectChoice(e, e.value) for e in Status]
     else:
         form = RegionalOfficeForm(obj=dd)
 
@@ -134,7 +133,7 @@ def direct_debit_jv_pending():
         if month != VIEW_ALL:
             query = query.where(DirectDebit.month_string == month)
 
-    show_checkbox = True if current_user.user_type in ["admin"] else False
+    show_checkbox = current_user.user_type in ["admin"]
     direct_debits = db.session.scalars(query)
 
     required_columns = [
@@ -350,9 +349,9 @@ def regional_managers_email_upload():
 
             flash(f"Successfully uploaded {len(df)} email addresses.", "success")
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             db.session.rollback()
-            flash(f"Upload failed. Error: {str(e)}", "danger")
+            flash(f"Upload failed. Error: {e!s}", "danger")
 
         return redirect(url_for(".regional_managers_email_upload"))
 

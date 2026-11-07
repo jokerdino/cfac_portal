@@ -1,10 +1,11 @@
-from datetime import datetime, date
+from datetime import date, datetime
 from io import BytesIO
 
 import numpy as np
 import pandas as pd
 from flask import flash, render_template, send_file
 from flask_login import current_user, login_required
+from wtforms import SelectChoice
 
 from extensions import db
 from set_view_permissions import admin_required
@@ -33,12 +34,12 @@ def populate_period_choices(form):
 
     # list_period is now dynamically added as dropdown choice list to the SelectField
     form.period.choices = [
-        (item.strftime("%b-%y"), item.strftime("%B-%Y")) for item in list_period
+        SelectChoice(item.strftime("%b-%y"), item.strftime("%B-%Y"))
+        for item in list_period
     ]
 
     # default choice is set from the top most option in form.period.choices
-    period = form.period.choices[0][0]
-    return period
+    return list_period[0].strftime("%b-%y")
 
 
 @coinsurance_bp.route("/coinsurance_balance/", methods=["POST", "GET"])

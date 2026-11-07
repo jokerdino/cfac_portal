@@ -9,6 +9,7 @@ from wtforms import (
     DecimalField,
     IntegerField,
     RadioField,
+    SelectChoice,
     SelectField,
     SelectMultipleField,
     StringField,
@@ -162,7 +163,7 @@ class CoinsuranceForm(FlaskForm):
     current_status = SelectField(
         "Current status",
         coerce=CoinsuranceStatus,
-        choices=[(status, status.value) for status in CoinsuranceStatus],
+        choices=[SelectChoice(status, status.value) for status in CoinsuranceStatus],
         validators=[Optional()],
     )
     utr_number = SelectField(

@@ -1,8 +1,7 @@
-from datetime import datetime, date
-from dateutil.relativedelta import relativedelta
+from datetime import date, datetime
 from pathlib import Path
 
-
+from dateutil.relativedelta import relativedelta
 from flask import (
     abort,
     current_app,
@@ -13,24 +12,24 @@ from flask import (
 )
 from flask_login import login_required
 from werkzeug.utils import secure_filename
-
-
-from . import ho_accounts_bp
-from .ho_accounts_form import (
-    BRSTrackerForm,
-    AccountsTrackerForm,
-    FilterPeriodForm,
-    BRSAddForm,
-    WorkAddForm,
-)
-from .ho_accounts_model import (
-    HeadOfficeBankReconTracker,
-    HeadOfficeAccountsTracker,
-)
+from wtforms import SelectChoice
 
 from app.users.user_model import User
 from extensions import db
 from set_view_permissions import admin_required
+
+from . import ho_accounts_bp
+from .ho_accounts_form import (
+    AccountsTrackerForm,
+    BRSAddForm,
+    BRSTrackerForm,
+    FilterPeriodForm,
+    WorkAddForm,
+)
+from .ho_accounts_model import (
+    HeadOfficeAccountsTracker,
+    HeadOfficeBankReconTracker,
+)
 
 
 @ho_accounts_bp.route("/upload_previous_month/")
@@ -170,7 +169,8 @@ def ho_accounts_tracker_home():
     list_period.sort(reverse=True)
     # list_period is now dynamically added as dropdown choice list to the SelectField
     form.period.choices = [
-        (item.strftime("%b-%y"), item.strftime("%B-%Y")) for item in list_period
+        SelectChoice(item.strftime("%b-%y"), item.strftime("%B-%Y"))
+        for item in list_period
     ]
     period = list_period[0].strftime("%b-%y")
 
@@ -218,7 +218,8 @@ def ho_brs_audit_information():
     list_period.sort(reverse=True)
 
     form.period.choices = [
-        (item.strftime("%b-%y"), item.strftime("%B-%Y")) for item in list_period
+        SelectChoice(item.strftime("%b-%y"), item.strftime("%B-%Y"))
+        for item in list_period
     ]
     period = list_period[0].strftime("%b-%y")
 

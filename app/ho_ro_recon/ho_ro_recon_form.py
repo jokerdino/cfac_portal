@@ -1,15 +1,16 @@
 from flask_wtf import FlaskForm
-from flask_wtf.file import FileField, FileAllowed, FileRequired
+from flask_wtf.file import FileAllowed, FileField, FileRequired
 from wtforms import (
-    # FileField,
-    RadioField,
-    StringField,
-    SelectField,
-    TextAreaField,
     DateField,
     DecimalField,
-    SubmitField,
     HiddenField,
+    # FileField,
+    RadioField,
+    SelectChoice,
+    SelectField,
+    StringField,
+    SubmitField,
+    TextAreaField,
 )
 from wtforms.validators import DataRequired, Optional, ValidationError
 
@@ -83,7 +84,10 @@ class ReconEntriesForm(FlaskForm):
 
     str_department_inter_region = RadioField(
         "Other region / HO department",
-        choices=[("RO", "Other region"), ("HO", "Head office department")],
+        choices=[
+            SelectChoice("RO", "Other region"),
+            SelectChoice("HO", "Head office department"),
+        ],
         validators=[DataRequired()],
     )
     str_department = SelectField(
@@ -92,7 +96,7 @@ class ReconEntriesForm(FlaskForm):
     str_target_ro_code = SelectField("Region", choices=ro_list, validators=[Optional()])
     str_debit_credit = RadioField(
         "Debit / Credit",
-        choices=[("DR", "DR / Add"), ("CR", "CR / Less")],
+        choices=[SelectChoice("DR", "DR / Add"), SelectChoice("CR", "CR / Less")],
         validators=[DataRequired()],
     )
     amount_recon = DecimalField("Amount", validators=[DataRequired()])

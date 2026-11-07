@@ -1,10 +1,6 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileField
-from wtforms import (
-    RadioField,
-    SelectField,
-    StringField,
-)
+from wtforms import RadioField, SelectChoice, SelectField, StringField
 from wtforms.validators import DataRequired
 
 topic_list: list[str] = [
@@ -45,13 +41,16 @@ class KnowledgeBaseForm(FlaskForm):
     knowledge_base_document = FileField("Upload document", validators=[DataRequired()])
     is_visible = RadioField(
         "To be accessed by",
-        choices=[(False, "Head Office"), (True, "Everyone")],
+        choices=[SelectChoice(False, "Head Office"), SelectChoice(True, "Everyone")],
         default=False,
         validators=[DataRequired()],
     )
     status = RadioField(
         "Current status",
-        choices=[(True, "Relevant"), (False, "No longer relevant")],
+        choices=[
+            SelectChoice(True, "Relevant"),
+            SelectChoice(False, "No longer relevant"),
+        ],
         default=True,
         validators=[DataRequired()],
     )

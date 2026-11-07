@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
-from flask_wtf.file import FileField, FileRequired, FileAllowed
-from wtforms import IntegerField, RadioField, StringField, SubmitField
+from flask_wtf.file import FileAllowed, FileField, FileRequired
+from wtforms import IntegerField, RadioField, SelectChoice, StringField, SubmitField
 from wtforms.validators import DataRequired, Optional
 
 
@@ -12,7 +12,10 @@ class UploadFileForm(FlaskForm):
     )
     file_process_option = RadioField(
         "Select option",
-        choices=[("export_excel", "Excel extract"), ("split", "Split PDF file")],
+        choices=[
+            SelectChoice("export_excel", "Excel extract"),
+            SelectChoice("split", "Split PDF file"),
+        ],
     )
     line_number = IntegerField(validators=[DataRequired()])
     prefix = StringField(validators=[Optional()])
