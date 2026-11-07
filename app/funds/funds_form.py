@@ -1,25 +1,23 @@
 from datetime import date
 
 from flask_wtf import FlaskForm
-from flask_wtf.file import FileField, FileAllowed, FileRequired
-
+from flask_wtf.file import FileAllowed, FileField, FileRequired
 from wtforms import (
     BooleanField,
-    StringField,
-    SelectField,
-    TextAreaField,
     DateField,
     DecimalField,
     RadioField,
+    SelectField,
+    StringField,
     SubmitField,
+    TextAreaField,
 )
 from wtforms.validators import DataRequired, Optional, ValidationError
 from wtforms_sqlalchemy.orm import model_form
 
+from extensions import db
 
 from .funds_model import FundJournalVoucherFlagSheet, FundSignatory
-
-from extensions import db
 
 
 def verify_months(start_date, end_date):
@@ -121,10 +119,8 @@ class DailySummaryForm(FlaskForm):
                 )
                 .order_by(FundSignatory.name),
             ).all()
-            name_choices = [(s.name, s.name) for s in signatories]
-            designation_choices = list(
-                {(s.designation, s.designation) for s in signatories}
-            )
+            name_choices = [s.name for s in signatories]
+            designation_choices = [s.designation for s in signatories]
 
             getattr(self, f"text_person{position}_name").choices = name_choices
             getattr(

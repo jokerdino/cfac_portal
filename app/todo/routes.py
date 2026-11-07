@@ -2,6 +2,7 @@ from datetime import datetime
 
 from flask import redirect, render_template, request, url_for
 from flask_login import current_user, login_required
+from wtforms import SelectChoice
 
 from app.users.user_model import User
 from extensions import db
@@ -124,8 +125,8 @@ def set_assignment_choices(form):
     )
     ho_staff = db.session.execute(stmt).all()
 
-    form.assigned_to_id.choices = [(0, "-----")] + [
-        (u.id, u.display_name) for u in ho_staff
+    form.assigned_to_id.choices = [SelectChoice(0, "-----")] + [
+        SelectChoice(u.id, u.display_name) for u in ho_staff
     ]
     return form
 
@@ -144,7 +145,7 @@ def set_subscriber_choices(form):
     # The result returns (display_name, id). We need (id, display_name) for WTForms choices.
     # WTForms requires (value, label)
 
-    choices = [(user_id, name) for name, user_id in query]
+    choices = [SelectChoice(user_id, name) for name, user_id in query]
 
     # Set the choices on the form field
     form.subscribers.choices = choices

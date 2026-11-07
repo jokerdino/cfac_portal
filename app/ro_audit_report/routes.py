@@ -2,36 +2,34 @@ from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
-
 from flask import (
+    current_app,
+    flash,
     redirect,
     render_template,
-    url_for,
-    flash,
-    current_app,
-    send_from_directory,
     request,
+    send_from_directory,
+    url_for,
 )
-from flask_login import login_required, current_user
+from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
+from wtforms import SelectChoice
 
-
+from app.users.user_model import User
 from extensions import db
 from set_view_permissions import admin_required, ro_user_only
-from app.users.user_model import User
 
 from . import ro_audit_report_bp
-from .models import (
-    RegionalOfficeAuditObservation,
-    RegionalOfficeAuditReport,
-    AuditorRegionalOfficeMapping,
-)
-
 from .forms import (
+    AuditorMappingBulkForm,
     BulkUploadForm,
     RegionalOfficeAuditObservationForm,
     RegionalOfficeAuditReportUploadForm,
-    AuditorMappingBulkForm,
+)
+from .models import (
+    AuditorRegionalOfficeMapping,
+    RegionalOfficeAuditObservation,
+    RegionalOfficeAuditReport,
 )
 
 PERIOD = "March-2026"
@@ -283,7 +281,9 @@ def bulk_update_auditor_mapping():
         .order_by(User.display_name)
     ).all()
 
-    auditor_choices = [(0, "-- None --")] + auditor_list
+    auditor_choices = [SelectChoice(0, "-- None --")] + [
+        SelectChoice(auditor.id, auditor.display_name) for auditor in auditor_list
+    ]
 
     if request.method == "GET":
         mappings_db = db.session.scalars(
