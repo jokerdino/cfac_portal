@@ -9,13 +9,13 @@ from wtforms import (
     DecimalField,
     IntegerField,
     RadioField,
-    SelectChoice,
     SelectField,
     SelectMultipleField,
     StringField,
     SubmitField,
     TextAreaField,
 )
+from wtforms.fields import enum_choices, enum_coerce
 from wtforms.validators import DataRequired, Optional, Regexp, ValidationError
 
 from .coinsurance_model import CoinsuranceStatus
@@ -162,8 +162,8 @@ class CoinsuranceForm(FlaskForm):
     remarks = TextAreaField("Add remarks")
     current_status = SelectField(
         "Current status",
-        coerce=CoinsuranceStatus,
-        choices=[SelectChoice(status, status.value) for status in CoinsuranceStatus],
+        coerce=enum_coerce(CoinsuranceStatus),
+        choices=enum_choices(CoinsuranceStatus),
         validators=[Optional()],
     )
     utr_number = SelectField(
