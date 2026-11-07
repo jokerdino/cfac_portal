@@ -1,22 +1,23 @@
 from math import fabs
+
 from flask_wtf import FlaskForm
-from flask_wtf.file import FileField, FileAllowed
+from flask_wtf.file import FileAllowed, FileField
 from wtforms import (
     BooleanField,
     # FileField,
     DecimalField,
-    IntegerField,
     HiddenField,
-    TextAreaField,
+    IntegerField,
     SelectField,
     StringField,
     SubmitField,
+    TextAreaField,
 )
-from wtforms.validators import DataRequired, Optional, NumberRange, ValidationError
+from wtforms.validators import DataRequired, NumberRange, Optional, ValidationError
 from wtforms_sqlalchemy.orm import model_form
 
-from .models import BankReconAccountDetails
 from .forms_custom_validators import ExcelFileValidator
+from .models import BankReconAccountDetails
 
 
 class BRSForm(FlaskForm):
@@ -33,7 +34,7 @@ class BRSEntryForm(FlaskForm):
     date_of_month = HiddenField()
     brs_type = HiddenField()
     int_closing_balance = HiddenField()
-    int_balance_as_per_bank = HiddenField()
+    #    int_balance_as_per_bank = HiddenField()
     int_opening_balance = DecimalField(
         "Opening balance as per GL", validators=[Optional()]
     )
@@ -109,19 +110,16 @@ class BRSEntryForm(FlaskForm):
     )
 
     def validate_int_deposited_not_credited(form, field):
-        if field.data:
-            if not form.file_outstanding_entries.data:
-                raise ValidationError("Details of outstanding entries are required.")
+        if field.data and not form.file_outstanding_entries.data:
+            raise ValidationError("Details of outstanding entries are required.")
 
     def validate_int_short_credited(form, field):
-        if field.data:
-            if not form.file_short_credit_entries.data:
-                raise ValidationError("Details of short credit entries are required.")
+        if field.data and not form.file_short_credit_entries.data:
+            raise ValidationError("Details of short credit entries are required.")
 
     def validate_int_excess_credited(form, field):
-        if field.data:
-            if not form.file_excess_credit_entries.data:
-                raise ValidationError("Details of excess credit entries are required.")
+        if field.data and not form.file_excess_credit_entries.data:
+            raise ValidationError("Details of excess credit entries are required.")
 
     def validate(self, extra_validators=None):
         """Custom validation to check if the arithmetic condition holds"""
@@ -181,16 +179,26 @@ class RawDataForm(FlaskForm):
     month = SelectField("Select month")
     brs_type = SelectField(
         "Select BRS type",
-        choices=[
-            ("cash", "Cash"),
-            ("cheque", "Cheque"),
-            ("pg", "PG"),
-            ("pos", "POS"),
-            ("bbps", "BBPS"),
-            ("dqr", "DQR"),
-            ("local_collection", "Local collection"),
-            ("View all", "View all"),
-        ],
+        choices={
+            "cash": "Cash",
+            "cheque": "Cheque",
+            "pg": "PG",
+            "pos": "POS",
+            "bbps": "BBPS",
+            "dqr": "DQR",
+            "local_collection": "Local Collection",
+            "View all": "View all",
+        },
+        # choices=[
+        #     ("cash", "Cash"),
+        #     ("cheque", "Cheque"),
+        #     ("pg", "PG"),
+        #     ("pos", "POS"),
+        #     ("bbps", "BBPS"),
+        #     ("dqr", "DQR"),
+        #     ("local_collection", "Local collection"),
+        #     ("View all", "View all"),
+        # ],
     )
 
 
