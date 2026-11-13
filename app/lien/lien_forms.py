@@ -1,16 +1,18 @@
 from flask_wtf import FlaskForm
+from flask_wtf.file import FileAllowed, FileField, FileRequired, FileSize
 from wtforms import (
     DateField,
-    StringField,
-    TextAreaField,
     IntegerField,
-    SelectField,
     RadioField,
+    SelectChoice,
+    SelectField,
+    SelectMultipleField,
+    StringField,
     SubmitField,
+    TextAreaField,
 )
-from wtforms.validators import Optional, ValidationError, DataRequired, InputRequired
-from flask_wtf.file import FileField, FileAllowed, FileRequired, FileSize
-
+from wtforms.validators import DataRequired, InputRequired, Optional, ValidationError
+from wtforms.widgets import CheckboxInput, ListWidget
 
 ALLOWED_RO_CODES = {
     "010000",
@@ -181,12 +183,11 @@ class BaseLienForm(FlaskForm):
         }
 
     def validate_claim_already_paid_by_hub_office(form, field):
-        if field.data == "Yes":
-            if not (
-                form.claim_disbursement_voucher_file.data
-                or (form.model_obj and form.model_obj.claim_disbursement_voucher)
-            ):
-                raise ValidationError("Please upload claim disbursement voucher.")
+        if field.data == "Yes" and not (
+            form.claim_disbursement_voucher_file.data
+            or (form.model_obj and form.model_obj.claim_disbursement_voucher)
+        ):
+            raise ValidationError("Please upload claim disbursement voucher.")
 
     # def validate_claim_disbursement_voucher_file(form, field):
     #     if field.data:
@@ -197,28 +198,24 @@ class BaseLienForm(FlaskForm):
     #             raise ValidationError("Please upload lien / DD reversal order.")
 
     def validate_appeal_given(form, field):
-        if field.data == "Yes":
-            if not (
-                form.appeal_copy_file.data
-                or (form.model_obj and form.model_obj.appeal_copy)
-            ):
-                raise ValidationError("Please upload appeal copy.")
+        if field.data == "Yes" and not (
+            form.appeal_copy_file.data
+            or (form.model_obj and form.model_obj.appeal_copy)
+        ):
+            raise ValidationError("Please upload appeal copy.")
 
     def validate_appeal_given_2(form, field):
-        if field.data == "Yes":
-            if not (
-                form.appeal_copy_2_file.data
-                or (form.model_obj and form.model_obj.appeal_copy_2)
-            ):
-                raise ValidationError("Please upload further appeal copy.")
+        if field.data == "Yes" and not (
+            form.appeal_copy_2_file.data
+            or (form.model_obj and form.model_obj.appeal_copy_2)
+        ):
+            raise ValidationError("Please upload further appeal copy.")
 
     def validate_stay_obtained(form, field):
-        if field.data == "Yes":
-            if not (
-                form.stay_order_file.data
-                or (form.model_obj and form.model_obj.stay_order)
-            ):
-                raise ValidationError("Please upload stay order copy.")
+        if field.data == "Yes" and not (
+            form.stay_order_file.data or (form.model_obj and form.model_obj.stay_order)
+        ):
+            raise ValidationError("Please upload stay order copy.")
 
 
 class LienFormCFAC(BaseLienForm):
@@ -263,3 +260,29 @@ class LienUploadForm(FlaskForm):
 class LienStatusFilterForm(FlaskForm):
     lien_status = SelectField()
     filter = SubmitField("Filter")
+
+
+class ActiveLienForm(FlaskForm):
+    filter_status = SelectField(
+        choices=["Lien exists", "Lien reversed", "DD issued", "DD reversed"],
+    )
+
+    ro_list = SelectMultipleField(
+        "Select RO",
+        validators=[Optional()],
+        choices=ro_choices,
+        # coerce=int,  # Ensure the submitted IDs are converted to integers
+        option_widget=CheckboxInput(),  # Renders each option as a checkbox input
+        widget=ListWidget(prefix_label=False),  # Renders the options in a list (ul/ol)
+        render_kw={
+            # "class": "subscriber-list",
+            "style": "max-height: 250px; overflow-y: auto;",
+        },
+    )
+
+    round_off = RadioField(
+        choices=[SelectChoice(1, "Actuals"), SelectChoice(100_000, "In lakhs")],
+        default=100_000,
+    )
+    download = SubmitField()
+    view = SubmitField()

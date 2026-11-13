@@ -8,9 +8,9 @@
     <meta name="description" content="Accounts" />
     <title>CFAC Portal | {% block title %}Lien{% endblock title %}</title>
     <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" />
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='DataTables/datatables.min.css') }}" />
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='bulma/css/bulma.min.css') }}" />
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='payments.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='DataTables/datatables.min.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='bulma/css/bulma.min.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='payments.css') }}" />
 </head>
 
 <body>
@@ -36,6 +36,7 @@
                             class="tag is-success  ml-2 has-text-white"> {{ review_count }}
                         </span></a>
                     <a class="navbar-item" href="{{ url_for('.edited_by_ro_users') }}">Changes made by RO users</a>
+                    <a class="navbar-item" href="{{ url_for('.fetch_active_liens') }}">Active liens</a>
 
                     {% endif -%}
 
@@ -52,8 +53,7 @@
         {% block content %}{% endblock content %}
 
     </div>
-    <script type="text/javascript" charset="utf8"
-        src="{{ url_for('static', filename='DataTables/datatables.min.js') }}"></script>
+    <script charset="utf8" src="{{ url_for('static', filename='DataTables/datatables.min.js') }}"></script>
     {% block scripts %}
 
     {% endblock scripts %}

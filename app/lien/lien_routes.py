@@ -1,48 +1,45 @@
-from datetime import datetime
 import re
-from pathlib import Path
 import threading
+from datetime import datetime
+from io import BytesIO
+from pathlib import Path
 
-
-import pandas as pd
 import numpy as np
+import pandas as pd
 from flask import (
     abort,
     current_app,
     flash,
     redirect,
-    request,
     render_template,
-    url_for,
+    request,
+    send_file,
     send_from_directory,
+    url_for,
 )
+from flask_login import current_user, login_required
 from sqlalchemy import event
 from sqlalchemy.orm import Session
-
-from flask_login import login_required, current_user
 from sqlalchemy_continuum import version_class, versioning_manager
-
 from werkzeug.utils import secure_filename
 
+from app.contacts.contacts_model import Contacts
+from app.users.mail_utils import send_email_async
+from app.users.user_model import User
 from extensions import db
 from set_view_permissions import admin_required
 
 from . import lien_bp
-from .lien_model import Lien, LienRegionalOfficeEmailAddress
 from .lien_forms import (
-    LienFormCFAC,
-    LienFormRO,
-    LienUploadForm,
-    LienFormHOTP,
-    LienStatusFilterForm,
     ALLOWED_RO_CODES,
+    ActiveLienForm,
+    LienFormCFAC,
+    LienFormHOTP,
+    LienFormRO,
+    LienStatusFilterForm,
+    LienUploadForm,
 )
-
-from app.users.user_model import User
-from app.contacts.contacts_model import Contacts
-
-from app.users.mail_utils import send_email_async
-
+from .lien_model import Lien, LienRegionalOfficeEmailAddress
 
 VIEW_ALL = "View all"
 
@@ -123,9 +120,9 @@ def lien_email_upload():
 
             flash(f"Successfully uploaded {len(df)} liens.", "success")
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             db.session.rollback()
-            flash(f"Upload failed. Error: {str(e)}", "danger")
+            flash(f"Upload failed. Error: {e!s}", "danger")
 
         return redirect(url_for("lien.lien_email_upload"))
 
@@ -517,9 +514,9 @@ def lien_bulk_upload():
 
             flash(f"Successfully uploaded {len(df)} liens.", "success")
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             db.session.rollback()
-            flash(f"Upload failed. Error: {str(e)}", "danger")
+            flash(f"Upload failed. Error: {e!s}", "danger")
 
         return redirect(url_for("lien.lien_bulk_upload"))
 
@@ -689,7 +686,7 @@ def get_duplicate_count():
         db.select(db.func.count()).select_from(union_query.subquery())
     )
 
-    return dict(duplicate_count=duplicate_count, review_count=review_count)
+    return {"duplicate_count": duplicate_count, "review_count": review_count}
 
 
 @lien_bp.get("/fetch-ro-name")
@@ -712,3 +709,127 @@ def fetch_ro_name():
     )
 
     return dict(ro_name)
+
+
+@lien_bp.route("/reports/active_liens/", methods=["GET", "POST"])
+@login_required
+@admin_required
+def fetch_active_liens():
+    form = ActiveLienForm()
+    if form.validate_on_submit():
+        ro_list = form.ro_list.data
+        status = form.filter_status.data
+        round_off = form.round_off.data
+        ro_wise_query = prepare_ro_lien_list(ro_list, status, round_off)
+
+        summary_query, bank_labels = prepare_summary_query(ro_list, status, round_off)
+
+        if form.download.data:
+            with db.engine.connect() as conn:
+                df_details = pd.read_sql(ro_wise_query, conn)
+                df_summary = pd.read_sql(summary_query, conn)
+
+            output = prepare_excel_output(df_summary, df_details)
+
+            filename = f"Active_liens_{datetime.now().strftime('%Y%m%d%H%M%S')}.xlsx"
+            return send_file(
+                output,
+                download_name=filename,
+                as_attachment=True,
+            )
+        elif form.view.data:
+            ro_wise_details = db.session.execute(ro_wise_query)
+            summary_details = db.session.execute(summary_query)
+            return render_template(
+                "lien_active_lien_report.html",
+                form=form,
+                title="Active Liens",
+                ro_wise_details=ro_wise_details,
+                summary_details=summary_details,
+                bank_labels=bank_labels,
+            )
+
+    return render_template(
+        "lien_active_lien_report.html",
+        form=form,
+        title="Active Liens",
+    )
+
+
+def prepare_excel_output(df_summary, df_details) -> BytesIO:
+    output = BytesIO()
+    with pd.ExcelWriter(output) as writer:
+        df_summary.columns = df_summary.columns.str.replace("_", " ").str.upper()
+        df_details.columns = df_details.columns.str.replace("_", " ").str.upper()
+        df_summary.to_excel(writer, sheet_name="Summary", index=False)
+        df_details.to_excel(writer, sheet_name="Details", index=False)
+        writer.sheets["Summary"].autofit()
+        writer.sheets["Details"].autofit()
+
+    output.seek(0)
+    return output
+
+
+def prepare_ro_lien_list(ro_list, status, round_off):
+    ro_wise_details = (
+        db.select(
+            Lien.ro_code,
+            Lien.ro_name,
+            Lien.bank_name,
+            Lien.account_number,
+            Lien.lien_status,
+            (Lien.lien_amount / round_off).label("lien_amount"),
+            Lien.lien_date,
+            Lien.case_number,
+        )
+        .where(Lien.lien_status == status, Lien.ro_code.in_(ro_list))
+        .order_by(Lien.ro_code, Lien.lien_date)
+    )
+
+    return ro_wise_details
+
+
+def get_distinct_bank_names(status, ro_list):
+    bank_names = db.session.scalars(
+        db.select(Lien.bank_name)
+        .where(Lien.lien_status == status, Lien.ro_code.in_(ro_list))
+        .distinct()
+        .order_by(Lien.bank_name)
+    ).all()
+    return bank_names
+
+
+def build_bank_columns(bank_names, round_off):
+    bank_columns = []
+
+    for bank in bank_names:
+        label = sanitize_status(bank)
+        col_count = db.func.sum(db.case((Lien.bank_name == bank, 1), else_=0)).label(
+            f"count_{label}"
+        )
+        col_sum = (
+            db.func.sum(db.case((Lien.bank_name == bank, Lien.lien_amount), else_=0))
+            / round_off
+        ).label(f"sum_{label}")
+        bank_columns.extend([col_count, col_sum])
+    return bank_columns
+
+
+def prepare_summary_query(ro_list, status, round_off):
+    bank_names = get_distinct_bank_names(status, ro_list)
+    bank_labels = {bank: sanitize_status(bank) for bank in bank_names}
+    bank_columns = build_bank_columns(bank_names, round_off)
+    report_query = (
+        db.select(
+            Lien.ro_code,
+            Lien.ro_name,
+            *bank_columns,
+            db.func.count(Lien.id).label("total_count"),
+            (db.func.sum(Lien.lien_amount) / round_off).label("total_amount"),
+        )
+        .where(Lien.lien_status == status, Lien.ro_code.in_(ro_list))
+        .group_by(Lien.ro_name, Lien.ro_code)
+        .order_by(Lien.ro_code)
+    )
+
+    return report_query, bank_labels

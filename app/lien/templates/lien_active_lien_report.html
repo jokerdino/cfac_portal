@@ -1,0 +1,132 @@
+{% extends "lien_layout.html" %}
+{% block content %}
+
+{% from "form_field_helpers_macro.html" import render_field_div_horizontal %}
+
+<div class="container">
+    <h1 class="title is-size-4">{{ title }}</h1>
+    <form method="post" enctype="multipart/form-data">
+        {{ form.csrf_token }}
+        <div class="box mb-5">
+
+            {% for field in form if field.widget.input_type not in ["hidden","submit"] %}
+            {{ render_field_div_horizontal(field, is_narrow=False) }}
+            {% endfor %}
+
+            <div class="has-text-centered">
+                {{ form.view(class="button is-success") }}
+                {{ form.download(class="button is-info") }}
+            </div>
+        </div>
+    </form>
+
+    {% include "partials/errors.html" %}
+    {% include "partials/messages.html" %}
+
+    {% if summary_details %}
+    <table class="table is-bordered is-striped is-hoverable" id="lien_consol">
+        <thead>
+            <tr>
+                <th class="is-vcentered has-text-centered">RO code</th>
+                <th class="is-vcentered has-text-centered">RO name</th>
+                {% for bank in bank_labels %}
+                <th class="is-vcentered has-text-centered">Amount - {{ bank }}</th>
+                <th class="is-vcentered has-text-centered">Count - {{ bank }}</th>
+                {% endfor %}
+                <th class="is-vcentered has-text-centered">Total Amount</th>
+                <th class="is-vcentered has-text-centered">Total Count</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in summary_details %}
+            <tr>
+                <td>{{ row.ro_code }}</td>
+                <td>{{ row.ro_name }}</td>
+
+                {% for bank, label in bank_labels.items() %}
+                <td class="has-text-right">{{ (row['sum_' ~ label] or 0) | indian_number_format }}</td>
+                <td class="has-text-right">{{ (row['count_' ~ label] or 0) }}</td>
+                {% endfor %}
+                <td class="has-text-right">{{ (row.total_amount or 0 )| indian_number_format }}</td>
+                <td class="has-text-right">{{ (row.total_count or 0 ) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    {% if ro_wise_details %}
+
+    <table class="table is-bordered is-striped is-hoverable" id="lien_details">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>RO CODE</th>
+                <th>RO NAME</th>
+                <th>BANK NAME</th>
+                <th>BANK ACCOUNT NUMBER</th>
+                <th>LIEN AMOUNT</th>
+                <th>LIEN DATE</th>
+                <th>LIEN STATUS</th>
+                <th>CASE NUMBER</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in ro_wise_details %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ item.ro_code }}</td>
+                <td>{{ item.ro_name }}</td>
+                <td>{{ item.bank_name }}</td>
+                <td>{{ item.account_number }}</td>
+                <td class="has-text-right">{{ item.lien_amount | round(2) }}</td>
+                <td>{{ item.lien_date or "" }}</td>
+                <td>{{ item.lien_status }}</td>
+                <td>{{ item.case_number or "" }}</td>
+
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endblock content %}
+
+{% block scripts %}
+
+<script>
+    new DataTable('#lien_consol', {
+        layout: {
+            top1start: 'pageLength',
+            topStart: 'buttons',
+        },
+        buttons: [
+            { extend: 'copyHtml5', className: 'has-background-danger-light is-rounded', title: '' },
+            { extend: 'csvHtml5', className: 'has-background-info-light is-rounded', title: '' },
+            { extend: 'excelHtml5', className: 'has-background-primary-light is-rounded', title: '' }],
+        order: [[0, 'asc']],
+        pagingType: 'full_numbers',
+        pageLength: 10,
+        lengthMenu: [
+            [10, 25, 50, 100, -1],
+            [10, 25, 50, 100, 'All'],]
+
+    })
+    new DataTable('#lien_details', {
+        layout: {
+            top1start: 'pageLength',
+            topStart: 'buttons',
+        },
+        buttons: [
+            { extend: 'copyHtml5', className: 'has-background-danger-light is-rounded', title: '' },
+            { extend: 'csvHtml5', className: 'has-background-info-light is-rounded', title: '' },
+            { extend: 'excelHtml5', className: 'has-background-primary-light is-rounded', title: '' }],
+        order: [[0, 'asc']],
+        pagingType: 'full_numbers',
+        pageLength: 10,
+        lengthMenu: [
+            [10, 25, 50, 100, -1],
+            [10, 25, 50, 100, 'All'],]
+
+    })
+</script>
+{% endblock scripts %}
