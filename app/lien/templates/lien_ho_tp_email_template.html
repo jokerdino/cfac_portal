@@ -52,7 +52,7 @@
             <tr>
                 <th>RO CODE</th>
                 <th>RO NAME</th>
-                {% for bank in bank_names %}
+                {% for bank in bank_labels %}
                 <th>{{ bank }}</th>
                 {% endfor %}
                 <th class="td_amount">Total Amount</th>
@@ -64,9 +64,9 @@
                 <td>{{ row.ro_code }}</td>
                 <td>{{ row.ro_name }}</td>
 
-                {% for bank in bank_names %}
-                {% set safe_bank = bank_labels[bank] %}
-                <td class="td_amount">{{ (row['sum_' ~ safe_bank] or 0) | indian_number_format }}</td>
+                {% for bank, label in bank_labels.items() %}
+
+                <td class="td_amount">{{ (row['sum_' ~ label] or 0) | indian_number_format }}</td>
                 {% endfor %}
                 <td class="td_amount">{{ (row.total_amount or 0 )| indian_number_format }}</td>
             </tr>
@@ -77,9 +77,9 @@
                 <th></th>
                 <th>Total</th>
 
-                {% for bank in bank_names %}
-                {% set safe_bank = bank_labels[bank] %}
-                <th class="td_amount">{{ (total_row['sum_' ~ safe_bank] or 0) | indian_number_format }}</th>
+                {% for bank, label in bank_labels.items() %}
+
+                <th class="td_amount">{{ (total_row['sum_' ~ label] or 0) | indian_number_format }}</th>
                 {% endfor %}
 
                 <th class="td_amount">{{ (total_row.total_amount or 0 )| indian_number_format }}</th>
@@ -93,7 +93,7 @@
             <tr>
                 <th>RO CODE</th>
                 <th>RO NAME</th>
-                {% for bank in bank_names %}
+                {% for bank in bank_labels %}
                 <th>{{ bank }}</th>
                 {% endfor %}
                 <th>Total Count</th>
@@ -105,9 +105,9 @@
                 <td>{{ row.ro_code }}</td>
                 <td>{{ row.ro_name }}</td>
 
-                {% for bank in bank_names %}
-                {% set safe_bank = bank_labels[bank] %}
-                <td class="td_amount">{{ (row['count_' ~ safe_bank] or 0) }}</td>
+                {% for bank, label in bank_labels.items() %}
+
+                <td class="td_amount">{{ (row['count_' ~ label] or 0) }}</td>
                 {% endfor %}
                 <td class="td_amount">{{ (row.total_count or 0 ) }}</td>
             </tr>
@@ -118,9 +118,9 @@
                 <th></th>
                 <th>Total</th>
 
-                {% for bank in bank_names %}
-                {% set safe_bank = bank_labels[bank] %}
-                <th class="td_amount">{{ (total_row['count_' ~ safe_bank] or 0) }}</th>
+                {% for bank, label in bank_labels.items() %}
+
+                <th class="td_amount">{{ (total_row['count_' ~ label] or 0) }}</th>
                 {% endfor %}
 
                 <th class="td_amount">{{ (total_row.total_count or 0 ) }}</th>
