@@ -28,7 +28,7 @@
                 <tr>
                     <th class="is-vcentered has-text-centered">RO code</th>
                     <th class="is-vcentered has-text-centered">RO name</th>
-                    {% for bank in bank_names %}
+                    {% for bank in bank_labels %}
                     <th class="is-vcentered has-text-centered">{{ bank }}</th>
                     {% endfor %}
                     <th class="is-vcentered has-text-centered">Total Amount</th>
@@ -40,9 +40,9 @@
                     <td>{{ row.ro_code }}</td>
                     <td>{{ row.ro_name }}</td>
 
-                    {% for bank in bank_names %}
-                    {% set safe_bank = bank_labels[bank] %}
-                    <td class="has-text-right">{{ (row['sum_' ~ safe_bank] or 0) | indian_number_format }}</td>
+                    {% for bank, label in bank_labels.items() %}
+
+                    <td class="has-text-right">{{ (row['sum_' ~ label] or 0) | indian_number_format }}</td>
                     {% endfor %}
                     <td class="has-text-right">{{ (row.total_amount or 0 )| indian_number_format }}</td>
                 </tr>
@@ -57,7 +57,7 @@
                 <tr>
                     <th class="is-vcentered has-text-centered">RO code</th>
                     <th class="is-vcentered has-text-centered">RO name</th>
-                    {% for bank in bank_names %}
+                    {% for bank in bank_labels %}
                     <th class="is-vcentered has-text-centered">{{ bank }}</th>
                     {% endfor %}
                     <th class="is-vcentered has-text-centered">Total Amount</th>
@@ -69,9 +69,9 @@
                     <td>{{ row.ro_code }}</td>
                     <td>{{ row.ro_name }}</td>
 
-                    {% for bank in bank_names %}
-                    {% set safe_bank = bank_labels[bank] %}
-                    <td class="has-text-right">{{ (row['count_' ~ safe_bank] or 0) }}</td>
+                    {% for bank, label in bank_labels.items() %}
+
+                    <td class="has-text-right">{{ (row['count_' ~ label] or 0) }}</td>
                     {% endfor %}
                     <td class="has-text-right">{{ (row.total_count or 0 ) }}</td>
                 </tr>
@@ -85,7 +85,7 @@
                 <tr>
                     <th class="is-vcentered has-text-centered">RO code</th>
                     <th class="is-vcentered has-text-centered">RO name</th>
-                    {% for bank in bank_names %}
+                    {% for bank in bank_labels %}
                     <th class="is-vcentered has-text-centered">Amount - {{ bank }}</th>
                     <th class="is-vcentered has-text-centered">Count - {{ bank }}</th>
                     {% endfor %}
@@ -99,10 +99,10 @@
                     <td>{{ row.ro_code }}</td>
                     <td>{{ row.ro_name }}</td>
 
-                    {% for bank in bank_names %}
-                    {% set safe_bank = bank_labels[bank] %}
-                    <td class="has-text-right">{{ (row['sum_' ~ safe_bank] or 0) | indian_number_format }}</td>
-                    <td class="has-text-right">{{ (row['count_' ~ safe_bank] or 0) }}</td>
+                    {% for bank, label in bank_labels.items() %}
+
+                    <td class="has-text-right">{{ (row['sum_' ~ label] or 0) | indian_number_format }}</td>
+                    <td class="has-text-right">{{ (row['count_' ~ label] or 0) }}</td>
                     {% endfor %}
                     <td class="has-text-right">{{ (row.total_amount or 0 )| indian_number_format }}</td>
                     <td class="has-text-right">{{ (row.total_count or 0 ) }}</td>

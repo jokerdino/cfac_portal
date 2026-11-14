@@ -612,48 +612,51 @@ def lien_reports():
 
     status = form.lien_status.data if form.validate_on_submit() else "DD issued"
 
-    query = query.where(Lien.lien_status == status)
-
-    subq = query.subquery()
-    bank_names = db.session.scalars(
-        db.select(db.distinct(subq.c.bank_name)).order_by(subq.c.bank_name)
-    ).all()
-
-    bank_columns = []
-    bank_labels = {}  # mapping from original -> sanitized
-    for bank in bank_names:
-        safe_bank = sanitize_status(bank)
-        bank_labels[bank] = safe_bank
-
-        col_count = db.func.sum(db.case((subq.c.bank_name == bank, 1), else_=0)).label(
-            f"count_{safe_bank}"
-        )
-
-        col_sum = (
-            db.func.sum(
-                db.case((subq.c.bank_name == bank, subq.c.lien_amount), else_=0)
-            )
-            / ROUND_OFF
-        ).label(f"sum_{safe_bank}")
-        bank_columns.extend([col_count, col_sum])
-
-    report_query = (
-        db.select(
-            subq.c.ro_code,
-            subq.c.ro_name,
-            *bank_columns,
-            db.func.count(subq.c.id).label("total_count"),
-            (db.func.sum(subq.c.lien_amount) / ROUND_OFF).label("total_amount"),
-        )
-        .group_by(subq.c.ro_name, subq.c.ro_code)
-        .order_by(subq.c.ro_code)
+    report_query, bank_labels = prepare_summary_query(
+        ALLOWED_RO_CODES, status, ROUND_OFF
     )
+    # query = query.where(Lien.lien_status == status)
+
+    # subq = query.subquery()
+    # bank_names = db.session.scalars(
+    #     db.select(db.distinct(subq.c.bank_name)).order_by(subq.c.bank_name)
+    # ).all()
+
+    # bank_columns = []
+    # bank_labels = {}  # mapping from original -> sanitized
+    # for bank in bank_names:
+    #     safe_bank = sanitize_status(bank)
+    #     bank_labels[bank] = safe_bank
+
+    #     col_count = db.func.sum(db.case((subq.c.bank_name == bank, 1), else_=0)).label(
+    #         f"count_{safe_bank}"
+    #     )
+
+    #     col_sum = (
+    #         db.func.sum(
+    #             db.case((subq.c.bank_name == bank, subq.c.lien_amount), else_=0)
+    #         )
+    #         / ROUND_OFF
+    #     ).label(f"sum_{safe_bank}")
+    #     bank_columns.extend([col_count, col_sum])
+
+    # report_query = (
+    #     db.select(
+    #         subq.c.ro_code,
+    #         subq.c.ro_name,
+    #         *bank_columns,
+    #         db.func.count(subq.c.id).label("total_count"),
+    #         (db.func.sum(subq.c.lien_amount) / ROUND_OFF).label("total_amount"),
+    #     )
+    #     .group_by(subq.c.ro_name, subq.c.ro_code)
+    #     .order_by(subq.c.ro_code)
+    # )
 
     lien_query = db.session.execute(report_query).all()
     return render_template(
         "lien_reports.html",
         lien_data=lien_query,
-        bank_names=bank_names,
+        # bank_names=bank_names,
         bank_labels=bank_labels,
         form=form,
         status=status,
