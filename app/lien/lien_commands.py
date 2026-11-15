@@ -9,8 +9,7 @@ from app.direct_debits.model import RegionalManagerEmailAddress
 from app.users.mail_utils import send_email_async
 from extensions import db
 
-from .lien_forms import ALLOWED_RO_CODES
-from .lien_model import Lien
+from .lien_model import ALLOWED_RO_CODES, Lien
 from .lien_routes import prepare_summary_query
 
 

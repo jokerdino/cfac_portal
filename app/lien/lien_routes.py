@@ -31,7 +31,6 @@ from set_view_permissions import admin_required
 
 from . import lien_bp
 from .lien_forms import (
-    ALLOWED_RO_CODES,
     ActiveLienForm,
     LienFormCFAC,
     LienFormHOTP,
@@ -39,7 +38,7 @@ from .lien_forms import (
     LienStatusFilterForm,
     LienUploadForm,
 )
-from .lien_model import Lien, LienRegionalOfficeEmailAddress
+from .lien_model import ALLOWED_RO_CODES, Lien, LienRegionalOfficeEmailAddress
 
 VIEW_ALL = "View all"
 

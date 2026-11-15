@@ -1,69 +1,104 @@
 from datetime import date
-from typing import Optional
-
 
 from flask import abort
-from sqlalchemy.orm import validates, mapped_column, Mapped
-from sqlalchemy_continuum.plugins import FlaskPlugin
+from sqlalchemy.orm import Mapped, mapped_column, validates
 from sqlalchemy_continuum import make_versioned
+from sqlalchemy_continuum.plugins import FlaskPlugin
 
-
-from extensions import db, IntPK, CreatedBy, CreatedOn, UpdatedBy, UpdatedOn
-
-from .lien_forms import ALLOWED_RO_CODES
+from extensions import CreatedBy, CreatedOn, IntPK, UpdatedBy, UpdatedOn, db
 
 make_versioned(plugins=[FlaskPlugin()])
+ALLOWED_RO_CODES = {
+    "010000",
+    "020000",
+    "030000",
+    "040000",
+    "050000",
+    "060000",
+    "070000",
+    "080000",
+    "090000",
+    "100000",
+    "110000",
+    "120000",
+    "130000",
+    "140000",
+    "150000",
+    "160000",
+    "170000",
+    "180000",
+    "190000",
+    "200000",
+    "210000",
+    "220000",
+    "230000",
+    "240000",
+    "250000",
+    "260000",
+    "270000",
+    "280000",
+    "290000",
+    "300000",
+    "500100",
+    "500200",
+    "500300",
+    "500400",
+    "500500",
+    "500700",
+}
+
+ro_choices = sorted(ALLOWED_RO_CODES)
 
 
 class Lien(db.Model):
     __versioned__ = {}
     id: Mapped[IntPK]
 
-    bank_name: Mapped[Optional[str]]
-    account_number: Mapped[Optional[str]]
+    bank_name: Mapped[str | None]
+    account_number: Mapped[str | None]
 
-    ro_name: Mapped[Optional[str]]
-    ro_code: Mapped[Optional[str]]
-    lien_amount: Mapped[Optional[float]] = mapped_column(db.Numeric(15, 2))
-    lien_date: Mapped[Optional[date]]
-    court_order_lien: Mapped[Optional[str]]
+    ro_name: Mapped[str | None]
+    ro_code: Mapped[str | None]
+    lien_amount: Mapped[float | None] = mapped_column(db.Numeric(15, 2))
+    lien_date: Mapped[date | None]
+    court_order_lien: Mapped[str | None]
 
-    dd_amount: Mapped[Optional[float]] = mapped_column(db.Numeric(15, 2))
-    dd_date: Mapped[Optional[date]]
-    court_order_dd: Mapped[Optional[str]]
-    bank_remarks: Mapped[Optional[str]] = mapped_column(db.Text)
-    action_taken_by_banker: Mapped[Optional[str]] = mapped_column(db.Text)
+    dd_amount: Mapped[float | None] = mapped_column(db.Numeric(15, 2))
+    dd_date: Mapped[date | None]
+    court_order_dd: Mapped[str | None]
+    bank_remarks: Mapped[str | None] = mapped_column(db.Text)
+    action_taken_by_banker: Mapped[str | None] = mapped_column(db.Text)
 
-    department: Mapped[Optional[str]]
-    court_name: Mapped[Optional[str]]
-    case_number: Mapped[Optional[str]]
-    case_title: Mapped[Optional[str]]
-    mact_number: Mapped[Optional[str]]
-    petitioner_name: Mapped[Optional[str]]
+    department: Mapped[str | None]
+    court_name: Mapped[str | None]
+    case_number: Mapped[str | None]
+    case_title: Mapped[str | None]
+    mact_number: Mapped[str | None]
+    petitioner_name: Mapped[str | None]
 
-    date_of_lien_order: Mapped[Optional[date]]
-    claim_already_paid_by_hub_office: Mapped[Optional[str]]
-    claim_number: Mapped[Optional[str]]
-    date_of_claim_registration: Mapped[Optional[date]]
-    claim_disbursement_voucher: Mapped[Optional[str]]
+    date_of_lien_order: Mapped[date | None]
+    claim_already_paid_by_hub_office: Mapped[str | None]
+    claim_number: Mapped[str | None]
+    date_of_claim_registration: Mapped[date | None]
+    claim_disbursement_voucher: Mapped[str | None]
 
-    lien_dd_reversal_order: Mapped[Optional[str]]
-    lien_status: Mapped[Optional[str]]
-    appeal_given: Mapped[Optional[str]]
-    appeal_copy: Mapped[Optional[str]]
-    appeal_given_2: Mapped[Optional[str]]
-    appeal_copy_2: Mapped[Optional[str]]
-    stay_obtained: Mapped[Optional[str]]
-    stay_order: Mapped[Optional[str]]
-    claim_accounting_voucher_number: Mapped[Optional[str]]
+    lien_dd_reversal_order: Mapped[str | None]
+    lien_status: Mapped[str | None]
+    appeal_given: Mapped[str | None]
+    appeal_copy: Mapped[str | None]
+    appeal_given_2: Mapped[str | None]
+    appeal_copy_2: Mapped[str | None]
+    stay_obtained: Mapped[str | None]
+    stay_order: Mapped[str | None]
+    claim_accounting_voucher_number: Mapped[str | None]
 
-    claim_accounting_voucher_date: Mapped[Optional[date]]
+    claim_accounting_voucher_date: Mapped[date | None]
 
-    ro_remarks: Mapped[Optional[str]] = mapped_column(db.Text)
-    ho_tp_remarks: Mapped[Optional[str]] = mapped_column(db.Text)
+    ro_remarks: Mapped[str | None] = mapped_column(db.Text)
+    ho_tp_remarks: Mapped[str | None] = mapped_column(db.Text)
 
-    court_order_lien_reversal: Mapped[Optional[str]]
-    court_order_dd_reversal: Mapped[Optional[str]]
+    court_order_lien_reversal: Mapped[str | None]
+    court_order_dd_reversal: Mapped[str | None]
 
     created_by: Mapped[CreatedBy]
     created_on: Mapped[CreatedOn]
@@ -98,10 +133,10 @@ class Lien(db.Model):
 class LienRegionalOfficeEmailAddress(db.Model):
     id: Mapped[IntPK]
 
-    ro_code: Mapped[Optional[str]]
-    ro_name: Mapped[Optional[str]]
+    ro_code: Mapped[str | None]
+    ro_name: Mapped[str | None]
 
-    ro_email_address: Mapped[Optional[str]]
+    ro_email_address: Mapped[str | None]
 
     created_by: Mapped[CreatedBy]
     created_on: Mapped[CreatedOn]

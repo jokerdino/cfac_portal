@@ -1,5 +1,6 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed, FileField, FileRequired, FileSize
+from flask_wtforms_htmx import HtmxFlaskForm
 from wtforms import (
     DateField,
     IntegerField,
@@ -14,46 +15,10 @@ from wtforms import (
 from wtforms.validators import DataRequired, InputRequired, Optional, ValidationError
 from wtforms.widgets import CheckboxInput, ListWidget
 
-ALLOWED_RO_CODES = {
-    "010000",
-    "020000",
-    "030000",
-    "040000",
-    "050000",
-    "060000",
-    "070000",
-    "080000",
-    "090000",
-    "100000",
-    "110000",
-    "120000",
-    "130000",
-    "140000",
-    "150000",
-    "160000",
-    "170000",
-    "180000",
-    "190000",
-    "200000",
-    "210000",
-    "220000",
-    "230000",
-    "240000",
-    "250000",
-    "260000",
-    "270000",
-    "280000",
-    "290000",
-    "300000",
-    "500100",
-    "500200",
-    "500300",
-    "500400",
-    "500500",
-    "500700",
-}
+from extensions import db
 
-ro_choices = sorted(ALLOWED_RO_CODES)
+from .lien_model import Lien, ro_choices
+
 MAX_UPLOAD_SIZE = 10 * 1024 * 1024
 
 
@@ -262,15 +227,28 @@ class LienStatusFilterForm(FlaskForm):
     filter = SubmitField("Filter")
 
 
-class ActiveLienForm(FlaskForm):
+def get_ro_choices(form, field):
+    ro_codes = (
+        db.session.scalars(
+            db.select(Lien.ro_code)
+            .where(Lien.lien_status == form.filter_status.data)
+            .distinct()
+            .order_by(Lien.ro_code)
+        )
+    ).all()
+    return ro_codes
+
+
+class ActiveLienForm(HtmxFlaskForm):
     filter_status = SelectField(
         choices=["Lien exists", "Lien reversed", "DD issued", "DD reversed"],
+        default="Lien exists",
     )
 
     ro_list = SelectMultipleField(
         "Select RO",
         validators=[Optional()],
-        choices=ro_choices,
+        choices=get_ro_choices,
         # coerce=int,  # Ensure the submitted IDs are converted to integers
         option_widget=CheckboxInput(),  # Renders each option as a checkbox input
         widget=ListWidget(prefix_label=False),  # Renders the options in a list (ul/ol)
@@ -279,6 +257,7 @@ class ActiveLienForm(FlaskForm):
             "style": "max-height: 250px; overflow-y: auto;",
         },
     )
+    ro_list.triggered_by("filter_status", on="change")
 
     round_off = RadioField(
         choices=[SelectChoice(1, "Actuals"), SelectChoice(100_000, "In lakhs")],
