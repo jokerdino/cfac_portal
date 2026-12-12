@@ -1,12 +1,17 @@
 import requests
-from flask import abort, current_app, flash, redirect, render_template, url_for
+from flask import abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from extensions import db
 from set_view_permissions import admin_required
 
 from . import fund_intimation_bp
-from .forms import FundIntimationForm, FundIntimationFormOO, FundIntimationFormRO
+from .forms import (
+    FundIntimationForm,
+    FundIntimationFormOO,
+    FundIntimationFormRO,
+    TransactionIDForm,
+)
 from .models import FundIntimation
 
 
@@ -239,3 +244,60 @@ def fund_intimation_utr_number_update():
     )
 
     return redirect(url_for(".fund_intimation_list", status="pending"))
+
+
+@fund_intimation_bp.route("/<int:id>/update-transaction-id/", methods=["GET", "POST"])
+@login_required
+def update_transaction_id(id):
+    intimation = db.get_or_404(FundIntimation, id)
+
+    # Permission check
+    role = current_user.user_type
+
+    if role == "ro_user":
+        if intimation.regional_office_code != current_user.ro_code:
+            abort(404)
+
+    elif role in ["oo_user", "coinsurance_hub_user"]:
+        if intimation.operating_office_code != current_user.oo_code:
+            abort(404)
+
+    elif role != "admin":
+        abort(404)
+
+    # Only pending transactions can be edited
+    if intimation.check_status():
+        abort(400, "Transaction ID cannot be edited after UTR generation.")
+
+    form = TransactionIDForm()
+    if request.method == "POST":
+        if form.validate_on_submit():
+            intimation.transaction_id = form.transaction_id.data
+            db.session.commit()
+
+            return render_template(
+                "partials/_transaction_id_display.html",
+                item=intimation,
+            )
+
+    else:
+        form.transaction_id.data = intimation.transaction_id
+
+    return render_template(
+        "partials/_transaction_id_edit.html",
+        item=intimation,
+        form=form,
+    ), 422 if request.method == "POST" else 200
+
+
+@fund_intimation_bp.route("/<int:id>/cancel-transaction-id-edit/", methods=["GET"])
+@login_required
+def cancel_transaction_id_edit(id):
+    intimation = db.get_or_404(FundIntimation, id)
+
+    # Apply the same permission checks as the edit route.
+
+    return render_template(
+        "partials/_transaction_id_display.html",
+        item=intimation,
+    )

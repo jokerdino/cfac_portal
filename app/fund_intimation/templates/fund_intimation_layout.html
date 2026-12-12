@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='payments.css') }}" />
     <link rel="stylesheet" href="{{ url_for('static', filename='bulma/css/bulma.min.css') }}" />
     <link rel="stylesheet" href="{{ url_for('static', filename='DataTables/datatables.min.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap-icons-1.13.1/bootstrap-icons.min.css') }}" />
 </head>
 
 <body>
@@ -49,6 +50,7 @@
 
     </div>
     <script charset="utf8" src="{{ url_for('static', filename='DataTables/datatables.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='htmx.min.js') }}"></script>
     {% block scripts %}
 
     {% endblock scripts %}

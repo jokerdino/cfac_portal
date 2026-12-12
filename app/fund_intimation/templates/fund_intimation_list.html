@@ -35,8 +35,13 @@
                 </td>
 
                 {% for column in column_names %}
-
-                <td>{{ item[column] or "" }}</td>
+                <td>
+                    {% if column == "transaction_id" and status == "pending" %}
+                    {% include "partials/_transaction_id_display.html" %}
+                    {% else %}
+                    {{ item[column] or "" }}
+                    {% endif %}
+                </td>
                 {% endfor %}
 
             </tr>

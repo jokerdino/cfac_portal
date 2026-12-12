@@ -1,0 +1,35 @@
+<form id="transaction-id-{{ item.id }}" hx-post="{{ url_for('.update_transaction_id', id=item.id) }}" hx-target="this"
+    hx-swap="outerHTML">
+    {{ form.hidden_tag() }}
+
+    <div class="field has-addons">
+        <div class="control is-expanded">
+            {{ form.transaction_id(
+                    class="input transaction-id-input",
+                    placeholder="16-digit Transaction ID"
+                ) }}
+        </div>
+
+        <div class="control">
+            <button type="submit" class="button is-success">
+                <span class="icon">
+                    <i class="bi bi-check"></i>
+                </span>
+            </button>
+        </div>
+
+        <div class="control">
+            <button type="button" class="button is-light"
+                hx-get="{{ url_for('.cancel_transaction_id_edit', id=item.id) }}"
+                hx-target="#transaction-id-{{ item.id }}" hx-swap="outerHTML">
+                <span class="icon">
+                    <i class="bi bi-x"></i>
+                </span>
+            </button>
+        </div>
+    </div>
+
+    {% for error in form.transaction_id.errors %}
+    <p class="help is-danger">{{ error }}</p>
+    {% endfor %}
+</form>

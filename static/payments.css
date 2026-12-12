@@ -117,3 +117,16 @@ legend {
 }
 
 .kanban-item:hover { transform: scale(1.02); }
+
+.transaction-id-edit {
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.transaction-id-input {
+    width: 190px;
+    min-width: 190px;
+    max-width: none;
+    font-size: 0.85rem;
+}

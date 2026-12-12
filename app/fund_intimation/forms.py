@@ -100,3 +100,17 @@ class FundIntimationFormOO(FundIntimationFormRO):
     operating_office_code = StringField(
         render_kw={"readonly": True}, validators=[DataRequired()]
     )
+
+
+class TransactionIDForm(FlaskForm):
+    transaction_id = StringField(
+        "Transaction ID",
+        validators=[
+            Optional(),
+            Length(min=16, max=16),
+            Regexp(
+                r"^\d+$",
+                message="Transaction ID field must contain only numbers.",
+            ),
+        ],
+    )
