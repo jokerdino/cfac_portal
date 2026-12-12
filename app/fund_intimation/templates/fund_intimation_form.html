@@ -13,7 +13,7 @@
                     <legend class="has-text-weight-semibold">Office details</legend>
 
                     <table class="table is-fullwidth is-narrow">
-                        {{ render_field_table(form.regional_office_code) }}
+                        {{ render_field_table(form.regional_office_code, width="40%") }}
                         {{ render_field_table(form.operating_office_code) }}
                     </table>
                 </fieldset>
@@ -21,7 +21,7 @@
                     <legend class="has-text-weight-semibold">Recipient Details</legend>
 
                     <table class="table is-fullwidth is-narrow">
-                        {{ render_field_table(form.type_of_disbursement) }}
+                        {{ render_field_table(form.type_of_disbursement, width="40%") }}
                         {{ render_field_table(form.nature_of_recipient) }}
                         {{ render_field_table(form.name_of_recipient) }}
                         {{ render_field_table(form.purpose_of_disbursement) }}
@@ -31,7 +31,7 @@
                     <legend class="has-text-weight-semibold">Transaction Details</legend>
 
                     <table class="table is-fullwidth is-narrow">
-                        {{ render_field_table(form.date_of_email) }}
+                        {{ render_field_table(form.date_of_email, width="50%") }}
                         {{ render_field_table(form.transaction_amount) }}
                         {{ render_field_table(form.expected_date_of_disbursement) }}
 
@@ -47,7 +47,7 @@
                     <legend class="has-text-weight-semibold">Claim Details</legend>
 
                     <table class="table is-fullwidth is-narrow">
-                        {{ render_field_table(form.claim_number) }}
+                        {{ render_field_table(form.claim_number, width="40%") }}
                         {{ render_field_table(form.coinsurance_involved) }}
                         {{ render_field_table(form.coinsurance_details) }}
 
@@ -57,7 +57,7 @@
                     <legend class="has-text-weight-semibold">Remarks</legend>
 
                     <table class="table is-fullwidth is-narrow">
-                        {{ render_field_table(form.regional_office_remarks) }}
+                        {{ render_field_table(form.regional_office_remarks, width="40%") }}
 
                     </table>
                 </fieldset>
