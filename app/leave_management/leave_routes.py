@@ -1197,7 +1197,9 @@ def to_mixed_fraction_11(number) -> str:
 def get_all_weekends(year: str) -> pd.DataFrame:
     def generate_date_ranges(target_year: str, frequency: str) -> list:
         next_year = str(int(target_year) + 1)
-        date_range = pd.date_range(start=target_year, end=next_year, freq=frequency)
+        date_range = pd.date_range(
+            start=target_year, end=next_year, freq=frequency, inclusive="left"
+        )
         return date_range.strftime("%m/%d/%Y").tolist()
 
     weekend_dates = generate_date_ranges(year, "W-SAT") + generate_date_ranges(
