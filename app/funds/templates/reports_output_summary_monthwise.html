@@ -1,0 +1,128 @@
+{% extends "funds_layout.html" %}
+
+{% block content %}
+{% from "form_field_helpers_macro.html" import render_field_table %}
+
+<div class="container is-fluid">
+    <h1 class="title is-size-4">{{ title }}</h1>
+    <details class="box mb-5" open>
+        <summary class="title is-size-6">
+            Filter form
+        </summary>
+
+        <form method="post" enctype="multipart/form-data">
+            {{ form.csrf_token }}
+
+            <table class="table">
+                {% for field in form if field.widget.input_type not in ["hidden","submit"] %}
+                {{ render_field_table(field) }}
+                {% endfor %}
+            </table>
+
+            <div class="has-text-centered">
+                <button type="submit" class="button is-success">
+                    Submit
+                </button>
+            </div>
+        </form>
+    </details>
+
+    {% include "partials/errors.html" %}
+    {% include "partials/messages.html" %}
+    <div class="table-container">
+        <table class="table is-striped is-bordered is-fullwidth" id="reports_table">
+            <thead>
+                <tr>
+                    <th class="has-text-centered">Type</th>
+                    <th class="has-text-centered">Description</th>
+                    {% if months %}
+                    {% for month in months %}
+                    <th class="has-text-right">
+                        {{ month }}
+                    </th>
+                    {% endfor %}
+                    {% endif %}
+                    <th class="has-text-right">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in query %}
+                <tr>
+                    <td>{{ item.transaction_type or "" }}</td>
+                    <td>{{ item.description or "" }}</td>
+                    {% if months %}
+                    {% for month in months %}
+                    <td class="has-text-right">
+                        {{ item[month] or 0 }}
+                    </td>
+                    {% endfor %}
+                    {% endif %}
+                    <td>{{ item.total or 0 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th></th>
+                    <th>Total</th>
+                    {% if months %}
+                    {% for month in months %}
+
+                    <th></th>
+                    {% endfor %}
+                    {% endif %}
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+    new DataTable('#reports_table', {
+        layout: {
+            top1start: 'pageLength',
+            topStart: 'buttons',
+        },
+        buttons: [
+            { extend: 'copyHtml5', className: 'has-background-danger-light is-rounded', title: '' },
+            { extend: 'csvHtml5', className: 'has-background-info-light is-rounded', title: '' },
+            { extend: 'excelHtml5', className: 'has-background-primary-light is-rounded', title: '' }],
+        order: [[0, 'asc']],
+        pagingType: 'full_numbers',
+        lengthMenu: [10, 25, 50, { label: 'All', value: -1 }],
+        pageLength: 50,
+        footerCallback: function (row, data, start, end, display) {
+            var api = this.api();
+            // Remove the formatting to get integer data for summation
+            const intVal = function (i) {
+                return typeof i === 'string' ? i.replace(/[\$,]/g, '') * 1 : typeof i === 'number' ? i : 0;
+            };
+
+            const sum = (colIndex) => {
+                return api
+                    .column(colIndex, { page: 'current' })
+                    .data()
+                    .reduce(function (a, b) {
+                        return intVal(a) + intVal(b);
+                    }, 0);
+            }
+            // Update footer
+            const monthCount = Number('{{ month_list_length }}') + 1;
+            for (let col = 2; col < monthCount + 2; col++) {
+                const footerCell = api.column(col).footer();
+
+                if (footerCell) {
+                    footerCell.textContent = sum(col);
+                }
+            }
+
+
+        },
+    });
+
+</script>
+{% endblock scripts %}
+
+{% endblock content %}

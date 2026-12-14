@@ -8,9 +8,9 @@
     <meta name="description" content="Accounts" />
     <title>CFAC Portal | Funds</title>
     <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" />
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='payments.css') }}" />
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='bulma/css/bulma.min.css') }}" />
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='DataTables/datatables.min.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='payments.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='bulma/css/bulma.min.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='DataTables/datatables.min.css') }}" />
 </head>
 
 <body {% block body_attrs %}{% endblock body_attrs %}>
@@ -76,6 +76,8 @@
                         <div class="navbar-dropdown">
                             <a class="navbar-item" href="{{ url_for('funds.funds_reports') }}">Transactions</a>
                             <a class="navbar-item" href="{{ url_for('funds.funds_reports_summary') }}">Summary</a>
+                            <a class="navbar-item" href="{{ url_for('funds.funds_reports_summary_monthwise') }}">Summary
+                                - Monthwise</a>
                         </div>
                     </div>
                     {% if current_user.role and "fund_admin" in current_user.role %}
@@ -93,8 +95,7 @@
         {% block content %}{% endblock content %}
 
     </div>
-    <script type="text/javascript" charset="utf8"
-        src="{{ url_for('static', filename='DataTables/datatables.min.js') }}"></script>
+    <script charset="utf8" src="{{ url_for('static', filename='DataTables/datatables.min.js') }}"></script>
     {% block scripts %}
 
     {% endblock scripts %}

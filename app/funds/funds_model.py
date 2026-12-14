@@ -89,7 +89,7 @@ class FundFlagSheet(db.Model):
 class FundDailyOutflow(db.Model):
     id: Mapped[IntPK]
 
-    outflow_date: Mapped[date]
+    outflow_date: Mapped[date] = mapped_column(db.Date)
     outflow_amount: Mapped[float] = mapped_column(db.Numeric(20, 2))
     outflow_description: Mapped[str] = mapped_column(db.String)
 
@@ -109,6 +109,7 @@ class FundDailyOutflow(db.Model):
             db.func.replace(db.func.upper(outflow_description), "AMOUNT_", ""), "_", " "
         )
     )
+    period: Mapped[str] = column_property(db.func.to_char(outflow_date, "YYYY-MM"))
 
 
 class FundDailySheet(db.Model):
@@ -151,6 +152,8 @@ class FundDailySheet(db.Model):
     created_by: Mapped[CreatedBy]
     updated_by: Mapped[UpdatedBy]
     deleted_by: Mapped[Optional[str]]
+
+    period: Mapped[str] = column_property(db.func.to_char(date_current_date, "YYYY-MM"))
 
     @property
     def get_net_investment(self):
