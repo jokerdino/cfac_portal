@@ -7,6 +7,7 @@ from flask import (
     current_app,
     redirect,
     render_template,
+    request,
     send_from_directory,
     url_for,
 )
@@ -189,16 +190,38 @@ def ho_accounts_tracker_home():
     )
 
     mis_tracker = db.session.scalars(mis_stmt)
-    accounts_work_tracker = db.session.scalars(accounts_stmt)
+    accounts_work_tracker = db.session.execute(accounts_stmt).mappings().all()
+
+    grouped = {"pending": [], "done": []}
+
+    for item in accounts_work_tracker:
+        key = (
+            "done" if item.HeadOfficeAccountsTracker.bool_current_status else "pending"
+        )
+        grouped[key].append(item)
 
     return render_template(
         "ho_accounts_home.html",
         mis_tracker=mis_tracker,
-        accounts_work_tracker=accounts_work_tracker,
+        # accounts_work_tracker=accounts_work_tracker,
         form=form,
         period=period,
         mask_account_number=mask_account_number,
+        grouped=grouped,
     )
+
+
+@ho_accounts_bp.post("/change_status")
+@login_required
+@admin_required
+def update_item_status():
+    data = request.get_json()
+    task = db.session.get(HeadOfficeAccountsTracker, data["task_id"])
+
+    task.bool_current_status = data["new_status"]
+    db.session.commit()
+
+    return {"success": True}
 
 
 @ho_accounts_bp.route("/ho_cfac_brs", methods=["POST", "GET"])
@@ -274,6 +297,14 @@ def edit_accounts_work(id):
         form.populate_obj(work)
         db.session.commit()
         return redirect(url_for("ho_accounts.ho_accounts_tracker_home"))
+
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return render_template(
+            "partials/partial_accounts_work_edit.html",
+            form=form,
+            work=work,
+            action_url=url_for("ho_accounts.edit_accounts_work", id=id),
+        )
 
     return render_template("accounts_work_edit.html", form=form, work=work)
 

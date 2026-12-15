@@ -12,7 +12,7 @@
                 <td>
                     <div class="select">{{ form.period }}</div>
                 </td>
-                <td> <button class="button is-success is-outlined">Filter</button></td>
+                <td> <button type="submit" class="button is-success is-outlined">Filter</button></td>
             </tr>
         </table>
     </form>
@@ -82,35 +82,93 @@
 
         </table>
     </div>
-    <div class="container is-fluid is-fullwidth is-hidden" id="accounts_content">
-        <table class="table is-fullwidth is-bordered is-narrow" width="100%" id="accounts_table">
-            <thead>
-                <tr>
-                    <th class="has-text-centered">Period</th>
-                    <th class="has-text-centered">Work</th>
-                    <th class="has-text-centered">Assigned to</th>
-                    <th class="has-text-centered">Current status</th>
-                    <th class="has-text-centered">View</th>
-                    <th class="has-text-centered">Edit</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in accounts_work_tracker %}
+    <div class="container is-fullwidth is-hidden" id="accounts_content">
+        <!-- Search -->
+        <div class="columns">
+            <div class="column is-6">
 
-                <tr {% if item['str_person']==current_user.username.upper() %} class="has-background-info" {% endif %}>
+            </div>
+            <div class="column is-4">
+                <div class="field has-addons mb-0">
+                    <div class="control">
+                        <span class="button is-static">
+                            <span class="icon">
+                                <i class="bi bi-search"></i>
+                            </span>
+                        </span>
+                    </div>
 
-                    <td>{{ item['str_period'] }}</td>
-                    <td>{{ item['str_work'] }}</td>
-                    <td>{{ item['str_person'] or "" }}</td>
-                    <td class="has-text-centered">{{ "✅" if item['bool_current_status'] else "❌" }}</td>
-                    <td class="has-text-centered"><a class="button is-link is-outlined is-small"
-                            href="{{ url_for('ho_accounts.view_accounts_work', id=item['id'] ) }}">View</a></td>
-                    <td class="has-text-centered"><a class="button is-link is-outlined is-small"
-                            href="{{ url_for('ho_accounts.edit_accounts_work', id=item['id'] ) }}">Edit</a></td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                    <div class="control is-expanded">
+                        <input type="text" id="taskSearchInput" class="input"
+                            placeholder="Search by title, assignee...">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="columns is-multiline">
+            {% for status, items in grouped.items() %}
+            <div class="column is-6">
+                <div class="card mb-5">
+                    <!-- Column Header -->
+                    <header class="card-header">
+                        <p class="card-header-title is-justify-content-center">
+                            {{ status.replace('-', ' ').title() }}
+                        </p>
+                    </header>
+                    <!-- Card items-->
+                    <div id="{{ status }}" class="card-content kanban-column">
+                        {% for t in items %}
+                        <div class="kanban-item card mb-3" data-id="{{ t.HeadOfficeAccountsTracker.id }}">
+                            <div class="card-content p-3">
+                                <div class="is-flex is-justify-content-space-between is-align-items-start">
+                                    <div class="has-text-weight-semibold">{{ loop.index }}.
+                                        {{ t.HeadOfficeAccountsTracker.str_work }}
+                                    </div>
+                                    {% if t.HeadOfficeAccountsTracker.str_person %}
+
+                                    <span
+                                        class="tag ml-1 {% if t.HeadOfficeAccountsTracker.str_person==current_user.username.upper() %} is-warning {% endif %}">
+                                        {{ t.HeadOfficeAccountsTracker.str_person }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                <!-- Assignee -->
+
+                                {% if t.HeadOfficeAccountsTracker.text_remarks %}
+                                <p class=" has-text-grey is-size-7 mt-2">
+                                    {{ t.HeadOfficeAccountsTracker.text_remarks }}
+                                </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+<div id="taskEditModal" class="modal">
+
+    <!-- Background -->
+    <div class="modal-background" onclick="closeTaskEditModal()"></div>
+
+    <!-- Modal -->
+    <div class="modal-card modal-lg">
+
+        <!-- Header -->
+        <header class="modal-card-head">
+            <p class="modal-card-title">Edit Task</p>
+
+            <button type="button" class="delete" aria-label="close" onclick="closeTaskEditModal()"></button>
+        </header>
+
+        <!-- Body -->
+        <section class="modal-card-body" id="taskEditModalBody">
+        </section>
+
     </div>
 </div>
 {% block scripts %}
@@ -172,6 +230,125 @@
         accounts_table.fixedHeader.disable();
     }
 
+</script>
+<script>
+    ["pending", "done"].forEach(column => {
+        new Sortable(document.getElementById(column), {
+            group: "kanban",
+            animation: 150,
+            onEnd: function (evt) {
+                fetch("{{ url_for('.update_item_status') }}", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        task_id: evt.item.dataset.id,
+                        new_status: evt.to.id === "done"
+                    })
+                });
+            }
+        });
+    });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const searchInput = document.getElementById('taskSearchInput');
+
+        searchInput.addEventListener('keyup', function (e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.kanban-item');
+
+            cards.forEach(card => {
+                // Get the text content of the card (Title, Date, Assignee, Priority)
+                const cardText = card.innerText.toLowerCase();
+
+                // If text matches, show it. If not, hide it.
+                if (cardText.includes(searchTerm)) {
+                    card.style.display = ""; // Reset to default (block)
+                } else {
+                    card.style.display = "none"; // Hide element
+                }
+            });
+        });
+    });
+</script>
+<script>
+    function closeTaskEditModal() {
+        document
+            .getElementById('taskEditModal')
+            .classList.remove('is-active');
+    }
+</script>
+<script>
+    document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") {
+            return;
+        }
+
+        document.querySelectorAll(".modal.is-active").forEach(modal => {
+            modal.classList.remove("is-active");
+        });
+    });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const editModal = document.getElementById('taskEditModal');
+        const modalBody = document.getElementById('taskEditModalBody');
+
+        // Add click event to all cards
+        document.querySelectorAll('.kanban-item').forEach(card => {
+
+            card.addEventListener('click', function (e) {
+
+                // Prevent opening if text is being selected
+                if (window.getSelection().toString().length > 0) {
+                    return;
+                }
+
+                const taskId = this.dataset.id;
+
+                // 1. Show spinner
+                modalBody.innerHTML = `
+                <div class="has-text-centered p-5">
+                    <button class="button is-loading is-white">
+                        Loading
+                    </button>
+                </div>
+            `;
+
+                // 2. Open Bulma modal
+                editModal.classList.add('is-active');
+
+                // 3. Fetch form
+                fetch(
+                    `{{ url_for('ho_accounts.edit_accounts_work', id='0') }}`.replace('0', taskId),
+                    {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    }
+                )
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+
+                        return response.text();
+                    })
+                    .then(html => {
+                        modalBody.innerHTML = html;
+                    })
+                    .catch(err => {
+                        console.error(err);
+
+                        modalBody.innerHTML = `
+                    <div class="notification is-danger is-light">
+                        Error loading task details.
+                    </div>
+                `;
+                    });
+            });
+        });
+    });
 </script>
 
 {% endblock scripts %}
