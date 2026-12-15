@@ -1,0 +1,91 @@
+{% extends "fund_intimation_layout.html" %}
+{% block content %}
+<div class="table-container is-fluid">
+    <h1 class="title">{{ title }}</h1>
+
+    {% if result %}
+    <div class="has-text-right has-text-link has-text-weight-bold">Note: Max of (Date of intimation + 7 days) and
+        disbursement
+        date</div>
+    <table class="table is-fullwidth is-bordered" id="fund_intimation_table">
+        <thead>
+            <tr>
+                <th class="has-text-centered">RO Code</th>
+                {% for date in dates %}
+                <th class="has-text-centered">{{ date }}</th>
+                {% endfor %}
+                <th class="has-text-centered">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in result %}
+            <tr>
+                <td>{{ item.regional_office_code }}</td>
+
+                {% for date in dates %}
+                <td> {{ item[date.strftime("%d-%m-%Y")] or 0.00 }}</td>
+                {% endfor %}
+                <td>{{ item.total or 0 }}</td>
+            </tr>
+            {% endfor %}
+
+        </tbody>
+        <tfoot>
+            <tr>
+                <th class="has-text-centered">Total</th>
+                {% for date in dates %}
+                <th></th>
+                {% endfor %}
+                <th></th>
+            </tr>
+        </tfoot>
+    </table>
+
+    {% endif %}
+</div>
+
+{% block scripts %}
+<script>
+    new DataTable('#fund_intimation_table', {
+        layout: {
+            top1start: 'pageLength',
+            topStart: 'buttons',
+
+        },
+        // stateSave: true,
+        pageLength: 100,
+        buttons: [
+            { extend: 'copyHtml5', className: 'has-background-danger-light is-rounded', title: '' },
+            { extend: 'csvHtml5', className: 'has-background-info-light is-rounded', title: '' },
+            { extend: 'excelHtml5', className: 'has-background-primary-light is-rounded', title: '' }],
+        order: [[0, 'asc']],
+        pagingType: 'full_numbers',
+        footerCallback: function (row, data, start, end, display) {
+            var api = this.api();
+            // Remove the formatting to get integer data for summation
+            const intVal = function (i) {
+                return typeof i === 'string' ? i.replace(/[\$,]/g, '') * 1 : typeof i === 'number' ? i : 0;
+            };
+
+            const sum = (colIndex) => {
+                return api
+                    .column(colIndex, { page: 'current' })
+                    .data()
+                    .reduce(function (a, b) {
+                        return intVal(a) + intVal(b);
+                    }, 0);
+            }
+            // Update footer
+            const dateCount = Number('{{ date_list_length }}') + 1;
+            for (let col = 1; col < dateCount + 1; col++) {
+                const footerCell = api.column(col).footer();
+
+                if (footerCell) {
+                    footerCell.textContent = sum(col);
+                }
+            }
+        },
+    });
+</script>
+{% endblock scripts %}
+{% endblock content %}

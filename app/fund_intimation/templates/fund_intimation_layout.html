@@ -36,7 +36,9 @@
                     </div>
 
                     <a class="navbar-item" href="{{ url_for('.fund_intimation_add') }}">Add new fund intimation</a>
-
+                    {% if current_user.user_type == "admin" %}
+                    <a class="navbar-item" href="{{ url_for('.fund_intimation_summary_report') }}">Summary report</a>
+                    {% endif %}
                 </div>
             </div>
 

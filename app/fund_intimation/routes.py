@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 import requests
 from flask import abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -300,4 +302,56 @@ def cancel_transaction_id_edit(id):
     return render_template(
         "partials/_transaction_id_display.html",
         item=intimation,
+    )
+
+
+@fund_intimation_bp.route("/reports/summary")
+@login_required
+@admin_required
+def fund_intimation_summary_report():
+    disbursement_date = db.func.greatest(
+        db.func.date(FundIntimation.date_of_intimation + timedelta(days=7)),
+        FundIntimation.expected_date_of_disbursement,
+    ).label("disbursement_date")
+    query = (
+        db.select(
+            FundIntimation.regional_office_code,
+            db.func.sum(FundIntimation.transaction_amount).label("amount"),
+            disbursement_date,
+        )
+        .where(FundIntimation.utr_number.is_(None))
+        .group_by(FundIntimation.regional_office_code, disbursement_date)
+    )
+
+    subq = query.subquery()
+    dates_query = (
+        db.select(subq.c.disbursement_date)
+        .distinct()
+        .order_by(subq.c.disbursement_date)
+    )
+
+    dates = db.session.execute(dates_query).scalars().all()
+
+    daily_columns = [
+        db.func.sum(
+            db.case(
+                (subq.c.disbursement_date == date, subq.c.amount),
+                else_=0,
+            )
+        ).label(date.strftime("%d-%m-%Y"))
+        for date in dates
+    ]
+    total_column = db.func.coalesce(db.func.sum(subq.c.amount), 0).label("total")
+
+    result_query = db.select(
+        subq.c.regional_office_code, *daily_columns, total_column
+    ).group_by(subq.c.regional_office_code)
+    result = db.session.execute(result_query).mappings().all()
+
+    return render_template(
+        "fund_intimation_report_summary.html",
+        result=result,
+        title="Fund intimation report summary",
+        dates=dates,
+        date_list_length=len(dates),
     )
