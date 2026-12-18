@@ -9,7 +9,7 @@
     <form method="post">
         {% if status == "confirmed" and current_user.user_type == "admin" %}
         <div class="has-text-right">
-            <button class="button is-success is-outlined">Mark selected entries as JV passed</button>
+            <button type="submit" class="button is-success is-outlined">Mark selected entries as JV passed</button>
         </div>
         {% endif %}
         <table class="table is-bordered is-striped is-hoverable is-fullwidth" id="pool_credits_table">
@@ -44,7 +44,7 @@
     <div class="modal-card">
         <header class="modal-card-head">
             <p class="modal-card-title">Edit Pool Credit</p>
-            <button class="delete" onclick="closeModal()"></button>
+            <button type="button" class="delete" onclick="closeModal()"></button>
         </header>
         <section class="modal-card-body" id="modal-content">
             <!-- AJAX content -->
@@ -165,7 +165,11 @@
             .then(data => {
                 if (data.success) {
                     closeModal();
-                    $('#pool_credits_table').DataTable().ajax.reload(null, false);
+                    //$('#pool_credits_table').DataTable().ajax.reload(null, false);
+                    const table = DataTable.Api(
+                        document.getElementById('pool_credits_table')
+                    );
+                    table.ajax.reload(null, false);
                 }
             });
     }
