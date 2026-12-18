@@ -35,7 +35,7 @@
               <small>Basic information about the tie-up request from the head office department.</small>
             </div>
             <table class="table is-fullwidth is-striped is-hoverable">
-              {{ render_field_table(form.name_of_head_office_department) }}
+              {{ render_field_table(form.name_of_head_office_department, width="50%") }}
               {{ render_field_table(form.date_of_request_from_head_office_department) }}
               {{ render_field_table(form.name_of_tieup_partner) }}
               {{ render_field_table(form.similar_request_from_other_department) }}
@@ -60,7 +60,7 @@
               <small>Regional and nodal office identifiers and their agreement status.</small>
             </div>
             <table class="table is-fullwidth is-striped is-hoverable">
-              {{ render_field_table(form.ro_code) }}
+              {{ render_field_table(form.ro_code, width="50%") }}
               {{ render_field_table(form.nodal_office_code) }}
               {{ render_field_table(form.nodal_office_name) }}
               {{ render_field_table(form.nodal_office_gst_address) }}
@@ -85,7 +85,7 @@
               <small>Track the lifecycle of the bank mandate from issuance to sharing with the PG vendor.</small>
             </div>
             <table class="table is-fullwidth is-striped is-hoverable">
-              {{ render_field_table(form.tieup_partner_id_for_bank_mandate) }}
+              {{ render_field_table(form.tieup_partner_id_for_bank_mandate, width="50%") }}
               {{ render_field_table(form.date_informed_to_bank_for_bank_mandate) }}
               {{ render_field_table(form.date_of_receipt_of_bank_mandate_with_bank_seal) }}
               {{ render_field_table(form.date_bank_mandate_shared_with_pg_vendor) }}
@@ -109,6 +109,7 @@
               <small>Merchant IDs and related configuration assigned by the payment gateway vendor.</small>
             </div>
             <table class="table is-fullwidth is-striped is-hoverable">
+              {{ render_field_table(form.payment_gateway_type, width="50%") }}
               {{ render_field_table(form.mid_or_similar_id_as_per_pg_vendor) }}
               {{ render_field_table(form.old_mid_name) }}
             </table>
@@ -131,7 +132,7 @@
               <small>Dates and details for staging and production environment handovers.</small>
             </div>
             <table class="table is-fullwidth is-striped is-hoverable">
-              {{ render_field_table(form.date_of_receipt_of_staging_details) }}
+              {{ render_field_table(form.date_of_receipt_of_staging_details, width="50%") }}
               {{ render_field_table(form.date_of_sharing_staging_details_to_head_office_dept) }}
               {{ render_field_table(form.staging_details) }}
               {{ render_field_table(form.date_of_receipt_of_production_details) }}
@@ -156,7 +157,7 @@
               <small>Settlement account details, T+1 transfer status, and reconciliation tracking.</small>
             </div>
             <table class="table is-fullwidth is-striped is-hoverable">
-              {{ render_field_table(form.bank_name) }}
+              {{ render_field_table(form.bank_name, width="50%") }}
               {{ render_field_table(form.bank_account_number) }}
               {{ render_field_table(form.bank_account_details_where_credit_is_expected) }}
               {{ render_field_table(form.whether_t_plus_one_transfer_happening) }}
@@ -185,7 +186,7 @@
               <small>Single Point of Contact for the Regional Office and Nodal Office.</small>
             </div>
             <table class="table is-fullwidth is-striped is-hoverable">
-              {{ render_field_table(form.spoc_name) }}
+              {{ render_field_table(form.spoc_name, width="50%") }}
               {{ render_field_table(form.spoc_employee_number) }}
               {{ render_field_table(form.ro_spoc_email_address) }}
               {{ render_field_table(form.nodal_office_spoc_email_address) }}
@@ -209,7 +210,7 @@
               <small>Upload supporting files. Accepted formats: PDF, JPG, PNG.</small>
             </div>
             <table class="table is-fullwidth is-striped is-hoverable">
-              {{ render_field_table(form.bank_mandate_file_string) }}
+              {{ render_field_table(form.bank_mandate_file_string, width="50%") }}
             </table>
           </div>
         </div>

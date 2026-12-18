@@ -46,6 +46,7 @@
 "title": "PG Vendor Setup",
 "hint": "Merchant IDs and related configuration assigned by the payment gateway vendor.",
 "fields": [
+"payment_gateway_type",
 "mid_or_similar_id_as_per_pg_vendor",
 "old_mid_name"
 ]
@@ -123,7 +124,7 @@
             {% for field in sec.fields %}
             {% if field in column_names %}
             <tr>
-              <th class="has-text-grey">
+              <th class="has-text-grey" width="50%">
                 {{ field | replace("_", " ") | upper }}
               </th>
               <td>{{ pg_tieup[field] or "—" }}</td>

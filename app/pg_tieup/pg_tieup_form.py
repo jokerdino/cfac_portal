@@ -1,7 +1,7 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed, FileField, FileRequired
-from wtforms import BooleanField, DateField, StringField, SubmitField
-from wtforms.validators import DataRequired, Optional
+from wtforms import BooleanField, DateField, RadioField, StringField, SubmitField
+from wtforms.validators import DataRequired, Optional, ValidationError
 
 
 class PaymentGatewayTieupAddForm(FlaskForm):
@@ -25,7 +25,8 @@ class PaymentGatewayTieupAddForm(FlaskForm):
     nodal_office_code = StringField("Nodal office code", validators=[DataRequired()])
     nodal_office_name = StringField("Nodal office name", validators=[DataRequired()])
     tieup_partner_id_for_bank_mandate = StringField(
-        "Tieup partner ID/VA for bank mandate", validators=[Optional()]
+        "Tieup partner ID/Virtual account number for bank mandate",
+        validators=[DataRequired()],
     )
     date_informed_to_bank_for_bank_mandate = DateField(
         "Date informed to bank for bank mandate", validators=[Optional()]
@@ -36,8 +37,12 @@ class PaymentGatewayTieupAddForm(FlaskForm):
     date_bank_mandate_shared_with_pg_vendor = DateField(
         "Date bank mandate shared with PG vendor", validators=[Optional()]
     )
+    payment_gateway_type = RadioField(
+        choices=["Billdesk (UIIC)", "Tie-up (Own)"], validators=[DataRequired()]
+    )
+
     mid_or_similar_id_as_per_pg_vendor = StringField(
-        "MID or similar ID as per PG vendor", validators=[Optional()]
+        "MID or similar ID as per PG vendor"
     )
     old_mid_name = StringField("Old MID name", validators=[Optional()])
     date_of_receipt_of_staging_details = DateField(
@@ -83,6 +88,13 @@ class PaymentGatewayTieupAddForm(FlaskForm):
     gl_code = StringField("GL Code", validators=[Optional()])
     bank_code = StringField(validators=[Optional()])
     bank_branch_code = StringField(validators=[Optional()])
+
+    def validate_mid_or_similar_id_as_per_pg_vendor(self, field):
+        pg_tieup = self.payment_gateway_type.data
+        if pg_tieup == "Billdesk (UIIC)" and not field.data:
+            raise ValidationError(
+                "MID data is required as PG Tieup was selected as Billdesk (UIIC)."
+            )
 
 
 class UploadFileForm(FlaskForm):
