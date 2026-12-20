@@ -1,0 +1,21 @@
+{% extends "record_management_layout.html" %}
+{% block content %}
+{% from "form_field_helpers_macro.html" import render_field_div_horizontal %}
+
+{% include "partials/errors.html" %}
+{% include "partials/messages.html" %}
+<div class="container">
+    <h1 class="title mb-3 mt-5">{{ title }}</h1>
+
+    <form method="post" enctype="multipart/form-data">
+        {{ form.csrf_token }}
+        {% for field in form if field.widget.input_type not in ["hidden","submit"] %}
+        {{ render_field_div_horizontal(field, is_narrow=False) }}
+        {% endfor %}
+        <div class="has-text-centered">
+            <button type="submit" class="button is-success">Submit</button>
+        </div>
+    </form>
+
+</div>
+{% endblock content %}

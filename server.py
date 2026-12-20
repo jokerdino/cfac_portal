@@ -56,6 +56,7 @@ from app.work_allocation import work_allocation_bp
 
 from app.fund_flow_summary import ff_summary_bp
 from app.fund_intimation import fund_intimation_bp
+from app.record_management import record_mgmt_bp
 
 from app.errors import errors_bp
 from app.cfac_flask_admin import flask_admin_bp
@@ -277,6 +278,7 @@ def create_app(config_class=Config):
     app.register_blueprint(work_allocation_bp, url_prefix="/work_allocation")
     app.register_blueprint(ff_summary_bp, url_prefix="/ff_summary")
     app.register_blueprint(fund_intimation_bp, url_prefix="/fund_intimation")
+    app.register_blueprint(record_mgmt_bp, url_prefix="/record_management")
 
     app.register_blueprint(errors_bp, url_prefix="/error")
     app.register_blueprint(flask_admin_bp, url_prefix="/admin")
