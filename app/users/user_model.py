@@ -5,7 +5,7 @@ from flask import abort
 from flask_login import UserMixin
 from sqlalchemy.orm import Mapped, mapped_column
 
-from extensions import db, IntPK, CreatedBy, CreatedOn, UpdatedBy, UpdatedOn
+from extensions import db, IntPK, CreatedByNew, CreatedOn, UpdatedByNew, UpdatedOn
 
 
 UserTypes = Literal[
@@ -36,9 +36,9 @@ class User(UserMixin, db.Model):
 
     display_name: Mapped[Optional[str]]
 
-    created_by: Mapped[CreatedBy]
+    created_by: Mapped[CreatedByNew]
     created_on: Mapped[CreatedOn]
-    updated_by: Mapped[UpdatedBy]
+    updated_by: Mapped[UpdatedByNew]
     updated_on: Mapped[UpdatedOn]
 
     @property
@@ -86,7 +86,7 @@ class MailConfig(db.Model):
 
     default_sender: Mapped[str]
 
-    created_by: Mapped[CreatedBy]
+    created_by: Mapped[CreatedByNew]
     created_on: Mapped[CreatedOn]
-    updated_by: Mapped[UpdatedBy]
+    updated_by: Mapped[UpdatedByNew]
     updated_on: Mapped[UpdatedOn]

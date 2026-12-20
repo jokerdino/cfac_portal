@@ -33,7 +33,7 @@ class Record(AuditMixin, db.Model):
     reasons_for_retrieval: Mapped[str | None]
 
     # meta data
-    created_by: Mapped[CreatedByNew]
-    created_on: Mapped[CreatedOn]
-    updated_by: Mapped[UpdatedByNew]
-    updated_on: Mapped[UpdatedOn]
+    # created_by: Mapped[CreatedByNew]
+    # created_on: Mapped[CreatedOn]
+    # updated_by: Mapped[UpdatedByNew]
+    # updated_on: Mapped[UpdatedOn]

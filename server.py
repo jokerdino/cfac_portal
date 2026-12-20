@@ -9,7 +9,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from app.users.admin_routes import admin_check
 from app.users.user_model import User
 from app.todo.models import Notification
-from config import Config
+from config import DevConfig
 from extensions import admin, db, lm, migrate, toolbar
 
 from app.main import main_bp
@@ -93,7 +93,7 @@ def load_user(user_id):
     return db.get_or_404(User, int(user_id))
 
 
-def create_app(config_class=Config):
+def create_app(config_class=DevConfig):
     app = Flask(__name__)
     app.config.from_object(config_class)
 

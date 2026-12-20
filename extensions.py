@@ -58,10 +58,10 @@ class Base(DeclarativeBase):
 
 
 class AuditMixin:
-    created_by: Mapped[CreatedBy]
+    created_by: Mapped[CreatedByNew]
     created_on: Mapped[CreatedOn]
 
-    updated_by: Mapped[UpdatedBy]
+    updated_by: Mapped[UpdatedByNew]
     updated_on: Mapped[UpdatedOn]
 
 

@@ -11,7 +11,7 @@ def admin_required(f):
             return f(*args, **kwargs)
         else:
             # flash("You need to be an admin to view this page")
-            return redirect(url_for("main.index"))
+            return redirect(url_for("main.index")), 404
 
     return wrap
 
@@ -23,7 +23,7 @@ def ro_user_only(f):
             return f(*args, **kwargs)
         else:
             # flash("You need to be an admin to view this page")
-            return redirect(url_for("main.index"))
+            return redirect(url_for("main.index")), 404
 
     return wrap
 
@@ -35,7 +35,7 @@ def oo_user_only(f):
             return f(*args, **kwargs)
         else:
             # flash("You need to be an admin to view this page")
-            return redirect(url_for("main.index"))
+            return redirect(url_for("main.index")), 404
 
     return wrap
 
@@ -49,7 +49,7 @@ def fund_managers(f):
         else:
             # flash("You need to be an admin to view this page")
             # abort(404)
-            return redirect(url_for("funds.funds_reports"))
+            return redirect(url_for("funds.funds_reports")), 404
 
     return wrap
 
@@ -60,6 +60,6 @@ def leave_managers(f):
         if current_user.role and "leave_manager" in current_user.role:
             return f(*args, **kwargs)
         else:
-            return redirect(url_for("main.index"))
+            return redirect(url_for("main.index")), 404
 
     return wrap
