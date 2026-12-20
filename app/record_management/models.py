@@ -2,10 +2,18 @@ from datetime import date
 
 from sqlalchemy.orm import Mapped
 
-from extensions import CreatedBy, CreatedOn, IntPK, UpdatedBy, UpdatedOn, db
+from extensions import (
+    AuditMixin,
+    CreatedByNew,
+    CreatedOn,
+    IntPK,
+    UpdatedByNew,
+    UpdatedOn,
+    db,
+)
 
 
-class Record(db.Model):
+class Record(AuditMixin, db.Model):
     id: Mapped[IntPK]
 
     financial_year: Mapped[str | None]
@@ -25,7 +33,7 @@ class Record(db.Model):
     reasons_for_retrieval: Mapped[str | None]
 
     # meta data
-    created_by: Mapped[CreatedBy]
+    created_by: Mapped[CreatedByNew]
     created_on: Mapped[CreatedOn]
-    updated_by: Mapped[UpdatedBy]
+    updated_by: Mapped[UpdatedByNew]
     updated_on: Mapped[UpdatedOn]

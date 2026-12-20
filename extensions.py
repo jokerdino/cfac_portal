@@ -13,8 +13,8 @@ from flask_debugtoolbar import DebugToolbarExtension
 from flask_login import LoginManager, current_user
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import MetaData
-from sqlalchemy.orm import DeclarativeBase, mapped_column
+from sqlalchemy import MetaData, String
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from flask_admin_models import MyAdminIndexView
 
@@ -34,6 +34,16 @@ UpdatedOn = Annotated[datetime | None, mapped_column(onupdate=datetime.now)]
 CreatedById = Annotated[int | None, mapped_column(default=lambda: current_user.id)]
 UpdatedById = Annotated[int | None, mapped_column(onupdate=lambda: current_user.id)]
 
+CreatedByNew = Annotated[
+    str | None,
+    mapped_column(String(100)),
+]
+
+UpdatedByNew = Annotated[
+    str | None,
+    mapped_column(String(100)),
+]
+
 
 class Base(DeclarativeBase):
     metadata = MetaData(
@@ -45,6 +55,14 @@ class Base(DeclarativeBase):
             "pk": "pk_%(table_name)s",
         }
     )
+
+
+class AuditMixin:
+    created_by: Mapped[CreatedBy]
+    created_on: Mapped[CreatedOn]
+
+    updated_by: Mapped[UpdatedBy]
+    updated_on: Mapped[UpdatedOn]
 
 
 db = SQLAlchemy(model_class=Base)

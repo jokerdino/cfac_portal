@@ -1,8 +1,11 @@
+from datetime import datetime
+
 import pandas as pd
 from flask import redirect, render_template, url_for
-from flask_login import login_required
+from flask_login import current_user, login_required
 
 from extensions import db
+from services.audit import set_created_by, set_updated_by
 from set_view_permissions import admin_required
 
 from . import record_mgmt_bp
@@ -48,6 +51,7 @@ def record_management_add():
     if form.validate_on_submit():
         record = Record()
         form.populate_obj(record)
+        set_created_by(record)
         db.session.add(record)
         db.session.commit()
         return redirect(url_for(".record_management_home"))
@@ -64,6 +68,7 @@ def record_management_edit(id):
     form = RecordEditForm(obj=record)
     if form.validate_on_submit():
         form.populate_obj(record)
+        set_updated_by(record)
         db.session.commit()
         return redirect(url_for(".record_management_home"))
     return render_template(
@@ -82,6 +87,8 @@ def record_management_bulk_upload():
 
         df["date_of_sending"] = pd.to_datetime(df["date_of_sending"], errors="coerce")
         df["date_of_sending"] = df["date_of_sending"].dt.date  # convert to python date
+        df["created_on"] = datetime.now()
+        df["created_by"] = current_user.username
 
         db.session.execute(db.insert(Record), df.to_dict(orient="records"))
         db.session.commit()
