@@ -118,6 +118,7 @@ from app.pool_credits.pool_credits_model import (
     PoolCreditsJournalVoucher,
     PoolCreditsPortal,
 )
+from app.record_management.models import Record
 from app.refund_dqr.models import DqrMachines, DqrRefund
 from app.ro_audit_report.models import (
     AuditorRegionalOfficeMapping,
@@ -151,6 +152,7 @@ admin.add_sub_category(name="Leave management", parent_name="Leave management")
 admin.add_sub_category(name="Leave balance", parent_name="Leave balance")
 admin.add_sub_category(name="Lien", parent_name="Lien")
 admin.add_sub_category(name="PoolCredits", parent_name="PoolCredits")
+admin.add_sub_category(name="Records", parent_name="Record")
 admin.add_sub_category(name="Refund - DQR", parent_name="Refund DQR")
 admin.add_sub_category(name="RO Audit reports", parent_name="RO Audit")
 admin.add_sub_category(name="TODO", parent_name="TODO")
@@ -730,6 +732,8 @@ admin.add_view(
         category="Pool credits",
     )
 )
+# record management
+admin.add_view(ModelView(Record, db, endpoint="record_mgmt_"))
 
 # refund - dqr
 admin.add_view(

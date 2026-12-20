@@ -128,7 +128,8 @@
           <li><a href="{{ url_for('leave_management.leave_home') }}">Leave management</a></li>
           <li><a href="{{ url_for('ho_accounts.ho_accounts_tracker_home') }}">Accounts closing
               checklist</a></li>
-          <li><a href="{{ url_for('ff_summary_bp.fundflow_summary_homepage') }}">Fund flow summary<div
+          <li><a href="{{ url_for('ff_summary_bp.fundflow_summary_homepage') }}">Fund flow summary</a></li>
+          <li><a href="{{ url_for('record_mgmt.record_management_home') }}">Record management<div
                 class="ml-2 tag is-warning is-rounded">
                 New</div></a></li>
           {% if current_user.role and "fund_manager" in current_user.role %}
