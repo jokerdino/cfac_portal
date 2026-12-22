@@ -1,10 +1,8 @@
 import pytest
+
 from config import TestConfig
-from server import create_app
 from extensions import db
-
-
-from app.users.user_model import User
+from server import create_app
 
 
 @pytest.fixture(scope="function")
@@ -102,3 +100,11 @@ def admin_client(client, admin_user):
         session["_fresh"] = True
 
     return client
+
+
+@pytest.fixture
+def url_for_app(app):
+    from flask import url_for
+
+    with app.test_request_context():
+        return url_for
