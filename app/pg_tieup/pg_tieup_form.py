@@ -1,6 +1,13 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed, FileField, FileRequired
-from wtforms import BooleanField, DateField, RadioField, StringField, SubmitField
+from wtforms import (
+    BooleanField,
+    DateField,
+    EmailField,
+    RadioField,
+    StringField,
+    SubmitField,
+)
 from wtforms.validators import DataRequired, Optional, ValidationError
 
 
@@ -69,10 +76,10 @@ class PaymentGatewayTieupAddForm(FlaskForm):
     spoc_employee_number = StringField(
         "SPOC employee number", validators=[DataRequired()]
     )
-    ro_spoc_email_address = StringField(
+    ro_spoc_email_address = EmailField(
         "RO SPOC email address", validators=[DataRequired()]
     )
-    nodal_office_spoc_email_address = StringField(
+    nodal_office_spoc_email_address = EmailField(
         "Nodal office SPOC email address", validators=[DataRequired()]
     )
     nodal_office_gst_address = StringField(

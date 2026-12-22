@@ -242,4 +242,38 @@
     });
   });
 </script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+
+    const gatewayRadios = document.querySelectorAll(
+      'input[name="payment_gateway_type"]'
+    );
+
+    const midField = document.getElementById(
+      "mid_or_similar_id_as_per_pg_vendor"
+    );
+
+    function toggleMidField() {
+      const selectedGateway = document.querySelector(
+        'input[name="payment_gateway_type"]:checked'
+      )?.value;
+
+      const isBilldesk = selectedGateway === "Billdesk (UIIC)";
+
+      midField.disabled = !isBilldesk;
+
+      if (!isBilldesk) {
+        midField.value = "";
+      }
+    }
+
+    gatewayRadios.forEach(radio => {
+      radio.addEventListener("change", toggleMidField);
+    });
+
+    // Apply on initial page load as well.
+    toggleMidField();
+
+  });
+</script>
 {% endblock content %}
