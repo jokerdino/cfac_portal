@@ -30,16 +30,16 @@ def test_create_announcement(admin_client, url_for_app, db_session):
     assert entry.created_by == "admin001"
 
 
-def test_non_admin_user_cannot_create_announcement(authenticated_client):
+def test_non_admin_user_cannot_create_announcement(ro_client):
 
-    response = authenticated_client.get("/announcements/add/", follow_redirects=True)
+    response = ro_client.get("/announcements/add/", follow_redirects=True)
 
     assert response.status_code == 404
 
 
-def test_announcement_list(authenticated_client):
+def test_announcement_list(ro_client):
 
-    response = authenticated_client.get("/announcements/")
+    response = ro_client.get("/announcements/")
 
     assert response.status_code == 200
 
@@ -54,9 +54,9 @@ def test_announcement_requires_login(client):
     assert response.status_code in (302, 401)
 
 
-def test_ro_user_cannot_access_announcement_management(authenticated_client):
+def test_ro_user_cannot_access_announcement_management(ro_client):
 
-    response = authenticated_client.get("/announcements/add/")
+    response = ro_client.get("/announcements/add/")
 
     assert response.status_code == 404
 

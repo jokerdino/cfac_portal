@@ -41,7 +41,7 @@ from tests.factories import create_user
 
 
 @pytest.fixture
-def staff_user(db_session):
+def ro_user(db_session):
     user = create_user(
         username="staff001",
         # email_address="staff@example.com",
@@ -83,10 +83,10 @@ def dept_user(db_session):
 
 
 @pytest.fixture
-def authenticated_client(client, staff_user):
+def ro_client(client, ro_user):
 
     with client.session_transaction() as session:
-        session["_user_id"] = str(staff_user.id)
+        session["_user_id"] = str(ro_user.id)
         session["_fresh"] = True
 
     return client
