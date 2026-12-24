@@ -273,9 +273,7 @@ def create_or_update_outflow(outflow_date, outflow_description, outflow_amount):
 
 
 def fetch_flags():
-    return db.select(
-        FundFlagSheet.flag_description.distinct().label("flag_description")
-    ).subquery()
+    return db.select(FundFlagSheet.flag_description).distinct().subquery()
 
 
 def fetch_inflow(param_date):

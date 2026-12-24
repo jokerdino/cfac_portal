@@ -1,10 +1,8 @@
 from datetime import date, datetime
 
-from dateutil.relativedelta import relativedelta
-
 import pandas as pd
 import sqlalchemy
-
+from dateutil.relativedelta import relativedelta
 from flask import (
     abort,
     flash,
@@ -36,11 +34,10 @@ from app.brs.models import (
     DeleteEntries,
     Outstanding,
 )
-from set_view_permissions import admin_required, ro_user_only
 
 # from .brs_helper_functions import get_financial_year, upload_brs_file
-
 from extensions import db
+from set_view_permissions import admin_required, ro_user_only
 
 
 def get_financial_year(input_date: date) -> str:
@@ -164,7 +161,7 @@ def brs_percentage():
     form = DashboardForm()
 
     # Dynamic month dropdown
-    month_choices = db.session.scalars(db.select(BRS.month.distinct()))
+    month_choices = db.session.scalars(db.select(BRS.month).distinct())
     list_period = [datetime.strptime(item, "%B-%Y") for item in month_choices]
     list_period.sort(reverse=True)
     form.month.choices = ["View all"] + [item.strftime("%B-%Y") for item in list_period]
@@ -203,7 +200,7 @@ def brs_dashboard():
     form = DashboardForm()
 
     # Dynamic month dropdown
-    month_choices = db.session.scalars(db.select(BRS.month.distinct()))
+    month_choices = db.session.scalars(db.select(BRS.month).distinct())
     list_period = [datetime.strptime(item, "%B-%Y") for item in month_choices]
     list_period.sort(reverse=True)
     form.month.choices = ["View all"] + [item.strftime("%B-%Y") for item in list_period]
@@ -726,7 +723,7 @@ def list_brs_items(entry_type):
     form = RawDataForm()
 
     # Dynamic month dropdown
-    month_choices = db.session.scalars(db.select(BRS.month.distinct()))
+    month_choices = db.session.scalars(db.select(BRS.month).distinct())
     list_period = [datetime.strptime(item, "%B-%Y") for item in month_choices]
     list_period.sort(reverse=True)
     form.month.choices = [item.strftime("%B-%Y") for item in list_period]
