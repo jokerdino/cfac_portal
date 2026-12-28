@@ -1,12 +1,18 @@
 from datetime import datetime
-from typing import Optional, Literal
+from typing import Literal
 
 from flask import abort
 from flask_login import UserMixin
 from sqlalchemy.orm import Mapped, mapped_column
 
-from extensions import db, IntPK, CreatedBy, CreatedOn, UpdatedBy, UpdatedOn
-
+from extensions import (
+    CreatedBy,
+    CreatedOn,
+    IntPK,
+    UpdatedBy,
+    UpdatedOn,
+    db,
+)
 
 UserTypes = Literal[
     "admin",
@@ -30,11 +36,11 @@ class User(UserMixin, db.Model):
     password: Mapped[str]
     user_type: Mapped[UserTypes]
     reset_password: Mapped[bool]
-    time_last_login: Mapped[Optional[datetime]]
+    time_last_login: Mapped[datetime | None]
 
-    role: Mapped[Optional[list[str]]] = mapped_column(db.ARRAY(db.String))
+    role: Mapped[list[str] | None] = mapped_column(db.ARRAY(db.String))
 
-    display_name: Mapped[Optional[str]]
+    display_name: Mapped[str | None]
 
     created_by: Mapped[CreatedBy]
     created_on: Mapped[CreatedOn]
@@ -54,9 +60,8 @@ class User(UserMixin, db.Model):
         if role in ["admin"]:
             return True
 
-        if role in ["ro_user"]:
-            if self.user_type in ["oo_user"]:
-                return user.ro_code == self.ro_code
+        if role in ["ro_user"] and self.user_type in ["oo_user"]:
+            return user.ro_code == self.ro_code
 
         return False
 
@@ -81,8 +86,8 @@ class MailConfig(db.Model):
     use_tls: Mapped[bool] = mapped_column(default=True)
     use_ssl: Mapped[bool] = mapped_column(default=False)
 
-    username: Mapped[Optional[str]]
-    password: Mapped[Optional[str]]
+    username: Mapped[str | None]
+    password: Mapped[str | None]
 
     default_sender: Mapped[str]
 
