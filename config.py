@@ -20,9 +20,25 @@ class Config:
     CFAC_FLASK_DASHBOARD_URL = os.environ.get("CFAC_FLASK_DASHBOARD_URL")
 
 
-class TestConfig(Config):
+class DevConfig(Config):
+    # TESTING = True
     UPLOAD_FOLDER = "/home/jokerdino/Projects/data/"
     UPLOAD_FOLDER_PATH = Path(UPLOAD_FOLDER)
 
     SQLALCHEMY_RECORD_QUERIES = True
     DEBUG_TB_INTERCEPT_REDIRECTS = False
+
+
+class TestConfig(Config):
+    TESTING = True
+    UPLOAD_FOLDER = "/home/jokerdino/Projects/data/"
+    UPLOAD_FOLDER_PATH = Path(UPLOAD_FOLDER)
+
+    SQLALCHEMY_RECORD_QUERIES = True
+    DEBUG_TB_INTERCEPT_REDIRECTS = False
+
+    SQLALCHEMY_DATABASE_URI = os.environ.get("TEST_DATABASE_URL")
+
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    WTF_CSRF_ENABLED = False
