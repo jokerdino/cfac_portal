@@ -16,18 +16,18 @@
             <thead>
                 <tr>
                     {% if status == "confirmed" and current_user.user_type == "admin" %}
-                    <th class="has-text-centered is-vcentered"><input type="checkbox" onclick="select_all()"
+                    <th class="has-text-centered is-vcentered" width="2%"><input type="checkbox" onclick="select_all()"
                             id="select_all_button" /></th>
                     {% endif %}
-                    <th class="has-text-centered is-vcentered">Book date</th>
+                    <th class="has-text-centered is-vcentered" width="5%">Book date</th>
                     <th class="has-text-centered is-vcentered">Description</th>
-                    <th class="has-text-centered is-vcentered">Credit</th>
+                    <th class="has-text-centered is-vcentered" width="8%">Credit</th>
 
-                    <th class="has-text-centered is-vcentered">Value date</th>
-                    <th class="has-text-centered is-vcentered">Reference number</th>
-                    <th class="has-text-centered is-vcentered">Confirmed by</th>
+                    <th class="has-text-centered is-vcentered" width="5%">Value date</th>
+                    <th class="has-text-centered is-vcentered" width="10%">Reference number</th>
+                    <th class="has-text-centered is-vcentered" width="10%">Confirmed by</th>
                     {% if status != "jv_passed" %}
-                    <th class="has-text-centered is-vcentered">Edit</th>
+                    <th class="has-text-centered is-vcentered" width="5%">Edit</th>
                     {% endif %}
                 </tr>
             </thead>
