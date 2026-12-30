@@ -1,15 +1,14 @@
 from datetime import date
 
-from flask import render_template, flash
+from flask import flash, render_template
 from flask_login import login_required
 
+from extensions import db
+from set_view_permissions import admin_required
 
 from . import funds_bp
 from .funds_form import ReportsForm, ReportsSummaryForm
 from .funds_model import FundBankStatement, FundDailyOutflow, FundDailySheet
-
-from set_view_permissions import admin_required
-from extensions import db
 
 
 @funds_bp.route("/reports", methods=["POST", "GET"])
@@ -195,7 +194,7 @@ def funds_reports_summary_monthwise():
                     FundDailyOutflow.period,
                 )
             )
-        all_queries.append(outflow_query)
+            all_queries.append(outflow_query)
 
         if investments:
             investment_given_query = (
@@ -228,8 +227,8 @@ def funds_reports_summary_monthwise():
                 )
                 .group_by(FundDailySheet.period)
             )
-        all_queries.append(investment_given_query)
-        all_queries.append(investment_taken_query)
+            all_queries.append(investment_given_query)
+            all_queries.append(investment_taken_query)
 
         if not all_queries:
             flash("Please select at least one report type.")
