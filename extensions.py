@@ -95,6 +95,8 @@ class DownloadFileAdmin(FileAdmin):
 
 
 path = Path(__file__).resolve().parent.parent / "data"
+path.mkdir(parents=True, exist_ok=True)
+
 admin.add_view(
     DownloadFileAdmin(path, name="Uploaded Files", category="Uploaded documents")
 )

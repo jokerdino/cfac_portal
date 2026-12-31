@@ -31,7 +31,10 @@ class DevConfig(Config):
 
 class TestConfig(Config):
     TESTING = True
-    UPLOAD_FOLDER = "/home/jokerdino/Projects/data/"
+    SECRET_KEY = "test-secret-key"
+    UPLOAD_FOLDER = "/tmp/cfac_uploads"
+
+    # UPLOAD_FOLDER = "/home/jokerdino/Projects/data/"
     UPLOAD_FOLDER_PATH = Path(UPLOAD_FOLDER)
 
     SQLALCHEMY_RECORD_QUERIES = True

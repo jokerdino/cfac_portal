@@ -1,0 +1,56 @@
+
+name: Run Tests
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Pytest
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cfac_user
+          POSTGRES_PASSWORD: cfac_password
+          POSTGRES_DB: cfac_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cfac_user -d cfac_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Run database tests
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://cfac_user:cfac_password@localhost:5432/cfac_test
+          SQLALCHEMY_DATABASE_URI: postgresql+psycopg://cfac_user:cfac_password@localhost:5432/cfac_test
+          FLASK_ENV: testing
+          UPLOAD_FOLDER: /tmp/cfac_uploads
+        run: uv run pytest -v
